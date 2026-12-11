@@ -1,0 +1,44 @@
+import "server-only";
+import { connectDB } from "@/lib/db";
+import { HttpError } from "@/lib/response";
+import { serialize } from "@/lib/utils";
+import { isObjectId } from "@/lib/validation";
+import { Ad } from "@/features/ads/ad.model";
+import "@/features/categories/category.model";
+import "@/features/auth/user.model";
+import type { AdDTO } from "@/features/ads/ads.types";
+import { Wishlist } from "./wishlist.model";
+
+export async function listWishlistAdIds(userId: string): Promise<string[]> {
+  await connectDB();
+  const rows = await Wishlist.find({ user: userId }).select("ad").lean();
+  return rows.map((r) => String(r.ad));
+}
+
+export async function listWishlistAds(userId: string): Promise<AdDTO[]> {
+  await connectDB();
+  const rows = await Wishlist.find({ user: userId })
+    .sort({ createdAt: -1 })
+    .populate({
+      path: "ad",
+      populate: [
+        { path: "category", select: "name slug" },
+        { path: "seller", select: "name avatar createdAt" },
+      ],
+    })
+    .lean();
+  // Ads deleted by their seller populate as null; skip them.
+  return serialize<AdDTO[]>(rows.map((r) => r.ad).filter(Boolean));
+}
+
+/** Adds the ad if missing, removes it if present. Returns the new state. */
+export async function toggleWishlist(userId: string, adId: string) {
+  await connectDB();
+  if (!isObjectId(adId) || !(await Ad.exists({ _id: adId }))) {
+    throw new HttpError(404, "Ad not found");
+  }
+  const removed = await Wishlist.findOneAndDelete({ user: userId, ad: adId });
+  if (removed) return { adId, saved: false };
+  await Wishlist.create({ user: userId, ad: adId });
+  return { adId, saved: true };
+}

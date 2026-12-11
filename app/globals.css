@@ -1,26 +1,27 @@
+/* Layer order: antd sits between Tailwind's base reset and its utilities. */
+@layer theme, base, antd, components, utilities;
+
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --color-brand: #fbbf24;
+  --color-brand-hover: #f59e0b;
+  --color-brand-light: #fff7d6;
+  --color-brand-dark: #b45309;
+  --color-accent: #fbbf24;
+  --color-accent-light: #fff7d6;
+  --color-ink: #111827;
+  --color-page: #ffffff;
+  --color-tile: #f7f7f8;
+  --color-line: #ececec;
+  --color-muted: #6b7280;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Inside a layer so Tailwind text-* classes on links can override it. */
+@layer base {
+  a {
+    color: inherit;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }

@@ -1,0 +1,22 @@
+"use client";
+
+import { useFetch } from "@/hooks/use-fetch";
+import { api } from "@/lib/api";
+import type { AdDTO, AdStatus } from "../ads.types";
+
+/** The signed-in user's ads, plus mutations that keep the list in sync. */
+export function useMyAds() {
+  const { data, loading, error, setData } = useFetch<AdDTO[]>("/api/ads/mine");
+
+  const setStatus = async (id: string, status: AdStatus) => {
+    await api.patch(`/api/ads/${id}`, { status });
+    setData((ads) => ads.map((a) => (a._id === id ? { ...a, status } : a)));
+  };
+
+  const remove = async (id: string) => {
+    await api.delete(`/api/ads/${id}`);
+    setData((ads) => ads.filter((a) => a._id !== id));
+  };
+
+  return { ads: data ?? [], loading, error, setStatus, remove };
+}

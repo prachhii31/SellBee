@@ -28,7 +28,7 @@ export function Providers({ children }: { children: ReactNode }) {
         },
       }}
     >
-      <App>
+      <App className="flex flex-1 flex-col">
         <AuthProvider>
           <WishlistProvider>{children}</WishlistProvider>
         </AuthProvider>

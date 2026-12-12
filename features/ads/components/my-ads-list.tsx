@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Alert, Button, Empty, List, Listy, Popconfirm, Tag, Typography } from "antd";
-import { CheckOutlined, DeleteOutlined, EditOutlined, EyeOutlined, RedoOutlined } from "@ant-design/icons";
+import { CheckOutlined, CommentOutlined, DeleteOutlined, EditOutlined, EyeOutlined, RedoOutlined } from "@ant-design/icons";
 import { LinkButton } from "@/components/ui/link-button";
 import { useAction } from "@/hooks/use-action";
 import { formatPrice, timeAgo } from "@/lib/utils";
@@ -74,6 +74,9 @@ export function MyAdsList() {
                 <span>
                   <EyeOutlined /> {ad.views} views
                 </span>
+                <Link href={`/ads/${ad._id}`} className="text-inherit!">
+                  <CommentOutlined /> {ad.commentsCount ?? 0} comments
+                </Link>
                 <span>Posted {timeAgo(ad.createdAt)}</span>
               </div>
             }

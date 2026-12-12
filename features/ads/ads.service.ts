@@ -8,6 +8,10 @@ import { isObjectId } from "@/lib/validation";
 import { ADS_PAGE_SIZE } from "@/config/constants";
 import { Category } from "@/features/categories/category.model";
 import "@/features/auth/user.model"; // registers the User model for populate()
+import { Comment } from "@/features/comments/comment.model";
+import { Notification } from "@/features/notifications/notification.model";
+import { notify } from "@/features/notifications/notifications.service";
+import { Wishlist } from "@/features/wishlist/wishlist.model";
 import { Ad, type AdDoc } from "./ad.model";
 import type { AdFilters, CreateAdInput, UpdateAdInput } from "./ads.schema";
 import type { AdDTO, Paginated } from "./ads.types";
@@ -104,14 +108,27 @@ export async function createAd(sellerId: string, input: CreateAdInput) {
 export async function updateAd(id: string, sellerId: string, input: UpdateAdInput) {
   const ad = await findOwnedAd(id, sellerId);
   if (input.category) await assertCategoryExists(input.category);
+  const justSold = ad.status !== "sold" && input.status === "sold";
   ad.set(input);
   await ad.save();
+
+  // Let everyone who saved this ad know it's gone.
+  if (justSold) {
+    const savers = await Wishlist.find({ ad: id }).select("user").lean();
+    await notify(savers.map((w) => ({ user: String(w.user), actor: sellerId, type: "sold" as const, ad: id })));
+  }
   return { _id: String(ad._id) };
 }
 
 export async function deleteAd(id: string, sellerId: string) {
   const ad = await findOwnedAd(id, sellerId);
   await ad.deleteOne();
+  // Don't leave orphaned comments, saves or notifications behind.
+  await Promise.all([
+    Comment.deleteMany({ ad: id }),
+    Wishlist.deleteMany({ ad: id }),
+    Notification.deleteMany({ ad: id }),
+  ]);
   return { _id: id };
 }
 /** Number of active ads in each category, keyed by category id. */
@@ -122,4 +139,22 @@ export async function countActiveAdsByCategory(): Promise<Record<string, number>
     { $group: { _id: "$category", count: { $sum: 1 } } },
   ]);
   return Object.fromEntries(rows.map((r) => [String(r._id), r.count]));
+}
+
+/** Adds one view, but never when the seller looks at their own ad. */
+export async function incrementAdViews(id: string, viewerId: string | null) {
+  if (!isObjectId(id)) return;
+  await connectDB();
+
+  const filter = viewerId ? { _id: id, seller: { $ne: viewerId } } : { _id: id };
+  await Ad.updateOne(filter, { $inc: { views: 1 } });
+}
+
+/** Live counters for the ad page. */
+export async function getAdStats(id: string) {
+  if (!isObjectId(id)) throw new HttpError(404, "Ad not found");
+  await connectDB();
+  const ad = await Ad.findById(id).select("views commentsCount").lean();
+  if (!ad) throw new HttpError(404, "Ad not found");
+  return { views: ad.views ?? 0, commentsCount: ad.commentsCount ?? 0 };
 }

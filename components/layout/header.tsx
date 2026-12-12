@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, Dropdown, Skeleton } from "antd";
 import {
-  BellOutlined,
   DownOutlined,
   EnvironmentFilled,
   HeartOutlined,
@@ -19,6 +18,7 @@ import {
 import { LinkButton } from "@/components/ui/link-button";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { useAuth } from "@/features/auth/hooks/use-auth";
+import { NotificationBell } from "@/features/notifications/components/notification-bell";
 
 const CITIES = ["All India", "Bangalore", "Mumbai", "Delhi", "Pune", "Hyderabad", "Chennai", "Kolkata"];
 
@@ -86,9 +86,7 @@ export function Header() {
           <Link href="/wishlist" aria-label="Wishlist" className="text-xl text-ink hover:text-brand-dark">
             <HeartOutlined />
           </Link>
-          <button type="button" aria-label="Notifications" className="hidden cursor-pointer text-xl sm:block">
-            <BellOutlined />
-          </button>
+          <NotificationBell />
 
           {loading ? (
             <Skeleton.Avatar active size="small" />

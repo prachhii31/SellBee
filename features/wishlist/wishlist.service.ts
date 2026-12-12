@@ -7,6 +7,7 @@ import { Ad } from "@/features/ads/ad.model";
 import "@/features/categories/category.model";
 import "@/features/auth/user.model";
 import type { AdDTO } from "@/features/ads/ads.types";
+import { notify } from "@/features/notifications/notifications.service";
 import { Wishlist } from "./wishlist.model";
 
 export async function listWishlistAdIds(userId: string): Promise<string[]> {
@@ -34,11 +35,12 @@ export async function listWishlistAds(userId: string): Promise<AdDTO[]> {
 /** Adds the ad if missing, removes it if present. Returns the new state. */
 export async function toggleWishlist(userId: string, adId: string) {
   await connectDB();
-  if (!isObjectId(adId) || !(await Ad.exists({ _id: adId }))) {
-    throw new HttpError(404, "Ad not found");
-  }
+  const ad = isObjectId(adId) ? await Ad.findById(adId).select("seller").lean() : null;
+  if (!ad) throw new HttpError(404, "Ad not found");
+
   const removed = await Wishlist.findOneAndDelete({ user: userId, ad: adId });
   if (removed) return { adId, saved: false };
   await Wishlist.create({ user: userId, ad: adId });
+  await notify({ user: String(ad.seller), actor: userId, type: "wishlist", ad: adId });
   return { adId, saved: true };
 }

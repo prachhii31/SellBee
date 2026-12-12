@@ -16,6 +16,7 @@ const adSchema = new Schema(
     seller: { type: Types.ObjectId, ref: "User", required: true, index: true },
     status: { type: String, enum: AD_STATUSES, default: "active", index: true },
     views: { type: Number, default: 0 },
+    commentsCount: { type: Number, default: 0 },
   },
   { timestamps: true },
 );

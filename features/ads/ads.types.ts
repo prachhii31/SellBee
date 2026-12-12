@@ -13,6 +13,7 @@ export type AdDTO = {
   condition: AdCondition;
   status: AdStatus;
   views: number;
+  commentsCount?: number;
   location: { city: string; state: string };
   category: { _id: string; name: string; slug: string };
   seller: { _id: string; name: string; phone?: string; avatar?: string; createdAt: string };

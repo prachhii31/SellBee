@@ -2,13 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Breadcrumb, Card, Descriptions, Skeleton, Tag } from "antd";
-import { CalendarOutlined, EnvironmentOutlined, EyeOutlined, PhoneOutlined } from "@/components/ui/icons";
+import { CalendarOutlined, EnvironmentOutlined, PhoneOutlined } from "@/components/ui/icons";
 import { PageContainer } from "@/components/ui/page-container";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { AdGallery } from "@/features/ads/components/ad-gallery";
 import { getAdById } from "@/features/ads/ads.service";
 import { WishlistButton } from "@/features/wishlist/components/wishlist-button";
 import { formatPrice, timeAgo } from "@/lib/utils";
+import { AdStatsProvider, CommentsCount, ViewsCount } from "@/features/ads/components/ad-stats";
+import { CommentSection } from "@/features/comments/components/comment-section";
 
 export default function AdPage({ params }: PageProps<"/ads/[id]">) {
   return (
@@ -22,11 +24,11 @@ export default function AdPage({ params }: PageProps<"/ads/[id]">) {
 
 async function AdDetails({ params }: { params: PageProps<"/ads/[id]">["params"] }) {
   const { id } = await params;
-  const ad = await getAdById(id, { incrementViews: true });
+  const ad = await getAdById(id);
   if (!ad) notFound();
 
   return (
-    <>
+    <AdStatsProvider adId={ad._id} initial={{ views: ad.views, commentsCount: ad.commentsCount ?? 0 }}>
       <Breadcrumb
         className="mb-4"
         items={[
@@ -49,6 +51,7 @@ async function AdDetails({ params }: { params: PageProps<"/ads/[id]">["params"] 
             <h3 className="mb-2 mt-4 font-semibold">Description</h3>
             <p className="whitespace-pre-line text-gray-700">{ad.description}</p>
           </Card>
+          <CommentSection adId={ad._id} sellerId={ad.seller._id} />
         </div>
 
         <div className="flex flex-col gap-6">
@@ -66,9 +69,8 @@ async function AdDetails({ params }: { params: PageProps<"/ads/[id]">["params"] 
               <span>
                 <CalendarOutlined /> {timeAgo(ad.createdAt)}
               </span>
-              <span>
-                <EyeOutlined /> {ad.views} views
-              </span>
+              <ViewsCount />
+              <CommentsCount />
             </div>
           </Card>
 
@@ -91,6 +93,6 @@ async function AdDetails({ params }: { params: PageProps<"/ads/[id]">["params"] 
           </Card>
         </div>
       </div>
-    </>
+    </AdStatsProvider>
   );
 }

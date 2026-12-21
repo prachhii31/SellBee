@@ -1,4 +1,4 @@
-import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
+import { Schema, model, models, Types, type InferSchemaType, type Model } from "mongoose";
 
 const categorySchema = new Schema(
   {
@@ -6,6 +6,8 @@ const categorySchema = new Schema(
     slug: { type: String, required: true, unique: true, lowercase: true },
     icon: { type: String, default: "AppstoreOutlined" },
     order: { type: Number, default: 0 },
+    /** null = main category (Jobs). Set = sub-category (Driver → points to Jobs). */
+    parent: { type: Types.ObjectId, ref: "Category", default: null, index: true },
   },
   { timestamps: true },
 );

@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Button, Form, Input } from "antd";
+import { Button, Divider, Form, Input } from "antd";
 import { LockOutlined, MailOutlined, PhoneOutlined, UserOutlined } from "@ant-design/icons";
 import { api } from "@/lib/api";
 import { useAction } from "@/hooks/use-action";
+import { safeNext } from "@/lib/utils";
 import type { RegisterInput } from "../auth.schema";
 import type { PublicUser } from "../auth.types";
 import { useAuth } from "../hooks/use-auth";
-import { safeNext } from "./login-form";
+import { GoogleButton } from "./google-button";
 
 export function RegisterForm() {
   const router = useRouter();
@@ -28,6 +29,8 @@ export function RegisterForm() {
 
   return (
     <Form<RegisterInput> layout="vertical" size="large" onFinish={submit.run} requiredMark={false}>
+      <GoogleButton next={next} />
+      <Divider plain>or sign up with email</Divider>
       <Form.Item name="name" label="Full name" rules={[{ required: true, min: 2, message: "Enter your name" }]}>
         <Input prefix={<UserOutlined />} autoComplete="name" />
       </Form.Item>

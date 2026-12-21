@@ -5,5 +5,9 @@ export type PublicUser = {
   email: string;
   phone?: string;
   avatar?: string;
+  role?: "user" | "admin";
   createdAt: string;
 };
+
+/** Public seller info shown on /users/[id]: safe for anyone to see. */
+export type SellerProfile = Pick<PublicUser, "id" | "name" | "avatar" | "createdAt">;

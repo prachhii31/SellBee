@@ -27,3 +27,8 @@ export function slugify(text: string) {
 export function serialize<T>(value: unknown): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
+
+/** Only follow same-site relative redirects like "/my-ads" (never "//evil.com" or "https://..."). */
+export function safeNext(next: string | null | undefined) {
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+}

@@ -2,24 +2,29 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Button, Form, Input } from "antd";
+import { Alert, Button, Divider, Form, Input } from "antd";
 import { LockOutlined, MailOutlined } from "@ant-design/icons";
 import { api } from "@/lib/api";
 import { useAction } from "@/hooks/use-action";
+import { safeNext } from "@/lib/utils";
 import type { LoginInput } from "../auth.schema";
 import type { PublicUser } from "../auth.types";
 import { useAuth } from "../hooks/use-auth";
+import { GoogleButton } from "./google-button";
 
-/** Only follow same-site relative redirects. */
-export function safeNext(next: string | null) {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
-}
+/** Messages for ?error= codes set by the Google login routes. */
+const GOOGLE_ERRORS: Record<string, string> = {
+  google_cancelled: "Google sign-in was cancelled.",
+  google_failed: "Google sign-in failed. Please try again.",
+  google_not_configured: "Google sign-in isn't set up on this site yet.",
+};
 
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { setUser } = useAuth();
   const next = safeNext(searchParams.get("next"));
+  const googleError = GOOGLE_ERRORS[searchParams.get("error") ?? ""];
 
   const submit = useAction((values: LoginInput) => api.post<PublicUser>("/api/auth/login", values), {
     success: "Welcome back!",
@@ -32,6 +37,9 @@ export function LoginForm() {
 
   return (
     <Form<LoginInput> layout="vertical" size="large" onFinish={submit.run} requiredMark={false}>
+      {googleError && <Alert className="mb-4" type="error" showIcon title={googleError} />}
+      <GoogleButton next={next} />
+      <Divider plain>or</Divider>
       <Form.Item name="email" label="Email" rules={[{ required: true, type: "email", message: "Enter a valid email" }]}>
         <Input prefix={<MailOutlined />} autoComplete="email" />
       </Form.Item>

@@ -11,8 +11,8 @@ export function PageHeader({
   as?: "h1" | "h2";
 }) {
   return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-      <Tag className={Tag === "h1" ? "text-2xl font-bold" : "text-xl font-bold"}>{title}</Tag>
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
+      <Tag className={Tag === "h1" ? "text-3xl" : "text-2xl"}>{title}</Tag>
       {extra}
     </div>
   );

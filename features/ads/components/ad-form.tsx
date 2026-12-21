@@ -2,14 +2,19 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { App, Button, Card, Form, Input, InputNumber, Radio, Select, Upload, type UploadFile } from "antd";
-import { PlusOutlined } from "@ant-design/icons";
+import { App, AutoComplete, Button, Card, Checkbox, Form, Input, InputNumber, Radio, Select, Upload, type UploadFile } from "antd";
+import { AimOutlined, PlusOutlined } from "@ant-design/icons";
 import { api } from "@/lib/api";
 import { useAction } from "@/hooks/use-action";
+import { useFetch } from "@/hooks/use-fetch";
+import type { PublicSettings } from "@/features/settings/settings.types";
+import { useLocations } from "@/features/location/use-locations";
 import { ALLOWED_IMAGE_TYPES, MAX_AD_IMAGES, MAX_UPLOAD_BYTES } from "@/config/constants";
 import type { CategoryDTO } from "@/features/categories/categories.types";
 import type { CreateAdInput } from "../ads.schema";
 import type { AdDTO } from "../ads.types";
+import { categoryFields as getFields, fields, requiredField, unit, type Field } from "@/config/category-fields";
+import { bikeCatalogue } from "@/config/bike-brands";
 
 type FormValues = Omit<CreateAdInput, "images">;
 
@@ -29,6 +34,94 @@ export function AdForm({ categories, ad }: Props) {
   const [fileList, setFileList] = useState<UploadFile[]>(
     ad?.images.map((url, i) => ({ uid: String(-i - 1), name: `photo-${i + 1}`, status: "done", url })) ?? [],
   );
+  // Photo limit comes from the admin's Site settings (falls back to the default while loading).
+  const { data: site } = useFetch<PublicSettings>("/api/settings");
+  const maxImages = site?.maxAdImages ?? MAX_AD_IMAGES;
+  const [form] = Form.useForm<FormValues>();
+  const selectedState = Form.useWatch(["location", "state"], form);
+  // Watch selected category
+  const selectedCategory = Form.useWatch("category", form);
+
+  // Watch selected bike brand
+  const selectedBrand = Form.useWatch(
+    ["attributes", "brand"],
+    form,
+  );
+
+  // Find selected subcategory
+  const selectedSubcategory = categories
+    .flatMap((category) => category.children)
+    .find((subcategory) => subcategory._id === selectedCategory);
+
+  // Get category slug
+  const categorySlug = selectedSubcategory?.slug ?? "";
+
+  const categoryFields = getFields(categorySlug);
+  const bike = categorySlug.startsWith("bikes-");
+  const catalogue = bikeCatalogue(categorySlug);
+  const availableModels = selectedBrand && Object.hasOwn(catalogue, selectedBrand)
+    ? catalogue[selectedBrand] : [];
+
+  function attributeInput(key: Field) {
+    const field = fields[key];
+    if ("unit" in field) {
+      const whole = ["year", "owners", "bhk", "bathrooms", "kmDriven"].includes(key);
+      return <InputNumber className="w-full!" precision={whole ? 0 : undefined}
+        min={key === "year" ? 1900 : ["kmDriven","bhk","bathrooms","experience","age","mileage"].includes(key) ? 0 : 1}
+        max={key === "year" ? new Date().getFullYear() : undefined} />;
+    }
+    if ("choices" in field) {
+      const choices = bike && key === "fuel" ? ["Petrol", "Electric", "Other"] : field.choices;
+      return <Select allowClear placeholder="Select an option" options={choices.map(value => ({ value }))} />;
+    }
+    if (bike && categoryFields.includes("model") && (key === "brand" || key === "model")) {
+      return <AutoComplete
+        placeholder={key === "brand" ? "Select or enter brand" : "Select or enter model"}
+        disabled={key === "model" && !selectedBrand}
+        onChange={key === "brand" ? () => form.setFieldValue(["attributes", "model"], "") : undefined}
+        options={(key === "brand" ? Object.keys(catalogue) : availableModels).map(value => ({ value }))}
+        showSearch={{ filterOption: (text, option) => String(option?.value).toLowerCase().includes(text.toLowerCase()) }}
+      />;
+    }
+    return <Input maxLength={100} />;
+  }
+
+  const { states: stateList, cities: cityList } = useLocations(selectedState);
+  const { data: states = [], loading: statesLoading } = stateList;
+  const { data: cities = [], loading: citiesLoading } = cityList;
+
+  // "Use my location": browser GPS → city + state names
+  const [locating, setLocating] = useState(false);
+  const detectLocation = () => {
+    if (!navigator.geolocation) {
+      message.error("Your browser can't share its location");
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords }) => {
+        try {
+          const res = await fetch(
+            `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${coords.latitude}&longitude=${coords.longitude}&localityLanguage=en`,
+          );
+          const place = (await res.json()) as { city?: string; locality?: string; principalSubdivision?: string };
+          // Use the spelling from our states list when it matches
+          const state =
+            states.find((s) => s.toLowerCase() === place.principalSubdivision?.toLowerCase()) ??
+            place.principalSubdivision;
+          form.setFieldsValue({ location: { state, city: place.city || place.locality } });
+        } catch {
+          message.error("Couldn't find your city, please choose it yourself");
+        } finally {
+          setLocating(false);
+        }
+      },
+      () => {
+        setLocating(false);
+        message.error("Location permission was denied");
+      },
+    );
+  };
 
   const save = useAction(
     (body: CreateAdInput) =>
@@ -53,35 +146,70 @@ export function AdForm({ categories, ad }: Props) {
       return;
     }
 
-    await save.run({ ...values, images });
+    // Only submit fields belonging to the selected subcategory.
+    const attributes = Object.fromEntries(
+      Object.entries(values.attributes ?? {}).filter(([key]) => categoryFields.includes(key as Field)),
+    );
+    await save.run({ ...values, images, attributes });
   };
 
   return (
     <Card title={ad ? "Edit your ad" : "Post your ad"}>
       <Form<FormValues>
+        form={form}
         layout="vertical"
-        onFinish={onFinish}
         requiredMark={false}
+        onFinish={onFinish}
         initialValues={
           ad
             ? {
-                title: ad.title,
-                description: ad.description,
-                price: ad.price,
-                category: ad.category._id,
-                condition: ad.condition,
-                location: ad.location,
-              }
+              title: ad.title,
+              description: ad.description,
+              price: ad.price,
+              category: ad.category._id,
+              condition: ad.condition,
+              location: ad.location,
+              attributes: ad.attributes,
+            }
             : { condition: "used" }
         }
       >
-        <Form.Item name="category" label="Category" rules={[{ required: true, message: "Choose a category" }]}>
+        <Form.Item name="category" label="Category" rules={[{ required: true, message: "Choose a subcategory" }]}>
           <Select
-            placeholder="Choose a category"
+            placeholder="Choose a subcategory"
+            onChange={() => {
+              form.setFieldValue("attributes", {});
+            }}
             showSearch={{ optionFilterProp: "label" }}
-            options={categories.map((c) => ({ value: c._id, label: c.name }))}
+            options={categories.map((c) => ({
+              label: c.name,
+              title: c.name,
+              options: c.children.map((s) => ({
+                value: s._id,
+                label: s.name,
+              })),
+            }))}
           />
         </Form.Item>
+        {categoryFields.length > 0 && (
+          <div key={categorySlug} className="mb-5 rounded-xl border border-gray-200 p-4">
+            <h3 className="mb-4 text-lg font-semibold">
+              {selectedSubcategory?.name} Details
+            </h3>
+
+            <div className="grid gap-x-4 sm:grid-cols-2">
+
+              {categoryFields.map(key => (
+                <Form.Item key={key} name={["attributes", key]}
+                  label={[fields[key].label, unit(key) && "(" + unit(key) + ")"].filter(Boolean).join(" ")}
+                  normalize={value => value ?? undefined}
+                  rules={[{ required: requiredField(categorySlug, key), message: "Enter " + fields[key].label.toLowerCase() }]}>
+                  {attributeInput(key)}
+                </Form.Item>
+              ))}
+            </div>
+          </div>
+        )}
 
         <Form.Item
           name="title"
@@ -100,13 +228,23 @@ export function AdForm({ categories, ad }: Props) {
         </Form.Item>
 
         <div className="grid gap-x-4 sm:grid-cols-2">
-          <Form.Item name="price" label="Price (₹)" rules={[{ required: true, message: "Set a price" }]}>
+          <Form.Item name="price" label={categorySlug.startsWith("jobs-") ? "Monthly salary (₹)" : "Price (₹)"} rules={[{ required: true, message: "Set a price" }]}>
             <InputNumber<number>
               min={0}
               className="w-full!"
               formatter={(v) => `${v ?? ""}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
               parser={(v) => Number(v?.replace(/,/g, "") ?? 0)}
             />
+          </Form.Item>
+          <Form.Item
+            name="showPhoneNumber"
+            valuePropName="checked"
+            initialValue={ad?.showPhoneNumber ?? false}
+            extra="If disabled, buyers must request your number through chat."
+          >
+            <Checkbox>
+              Allow buyers to see my phone number
+            </Checkbox>
           </Form.Item>
           <Form.Item name="condition" label="Condition">
             <Radio.Group
@@ -120,16 +258,39 @@ export function AdForm({ categories, ad }: Props) {
           </Form.Item>
         </div>
 
+        <div className="mb-2 flex items-center justify-between">
+          <span className="text-sm font-medium">Location</span>
+          <Button size="small" icon={<AimOutlined />} loading={locating} onClick={detectLocation}>
+            Use my location
+          </Button>
+        </div>
+
         <div className="grid gap-x-4 sm:grid-cols-2">
-          <Form.Item name={["location", "city"]} label="City" rules={[{ required: true, message: "City is required" }]}>
-            <Input placeholder="e.g. Pune" />
+          <Form.Item name={["location", "state"]} label="State" extra={stateList.error} rules={[{ required: true, message: "State is required" }]}>
+            <Select
+              placeholder="Choose a state"
+              loading={statesLoading}
+              showSearch={{ optionFilterProp: "label" }}
+              options={states.map((s) => ({ value: s, label: s }))}
+              // a new state means the old city no longer fits
+              onChange={() => form.setFieldValue(["location", "city"], undefined)}
+            />
           </Form.Item>
-          <Form.Item name={["location", "state"]} label="State" rules={[{ required: true, message: "State is required" }]}>
-            <Input placeholder="e.g. Maharashtra" />
+
+          <Form.Item name={["location", "city"]} label="City" extra={cityList.error} rules={[{ required: true, message: "City is required" }]}>
+            <AutoComplete
+              placeholder={selectedState ? (citiesLoading ? "Loading cities…" : "Type or pick a city") : "Choose a state first"}
+              disabled={!selectedState}
+              options={cities.map((c) => ({ value: c }))}
+              showSearch={{
+                filterOption: (input, option) =>
+                  String(option?.value ?? "").toLowerCase().includes(input.toLowerCase()),
+              }}
+            />
           </Form.Item>
         </div>
 
-        <Form.Item label={`Photos (up to ${MAX_AD_IMAGES})`} required>
+        <Form.Item label={`Photos (up to ${maxImages})`} required>
           <Upload
             action="/api/upload"
             name="file"
@@ -149,7 +310,7 @@ export function AdForm({ categories, ad }: Props) {
               return true;
             }}
           >
-            {fileList.length < MAX_AD_IMAGES && (
+            {fileList.length < maxImages && (
               <div>
                 <PlusOutlined />
                 <div className="mt-2">Upload</div>

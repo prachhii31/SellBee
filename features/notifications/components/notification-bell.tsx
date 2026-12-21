@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge, Button, Empty, Popover, Spin } from "antd";
-import { BellOutlined, CheckCircleOutlined, CommentOutlined, HeartOutlined } from "@ant-design/icons";
+import { BellOutlined, CheckCircleOutlined, HeartOutlined } from "@ant-design/icons";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { api } from "@/lib/api";
@@ -14,7 +14,6 @@ import type { NotificationDTO, NotificationList } from "../notifications.types";
 const POLL_MS = 30_000; // check for new notifications every 30 seconds
 
 const ICONS = {
-  comment: <CommentOutlined className="text-blue-500" />,
   wishlist: <HeartOutlined className="text-red-500" />,
   sold: <CheckCircleOutlined className="text-green-600" />,
 };
@@ -23,8 +22,6 @@ function message(n: NotificationDTO) {
   const who = <strong>{n.actor?.name ?? "Someone"}</strong>;
   const ad = <strong>{n.ad?.title ?? "a deleted ad"}</strong>;
   switch (n.type) {
-    case "comment":
-      return <>{who} commented on {ad}</>;
     case "wishlist":
       return <>{who} saved your ad {ad}</>;
     case "sold":
@@ -78,7 +75,7 @@ export function NotificationBell() {
       });
       api.post("/api/notifications/read", { id: n._id }).catch(() => {});
     }
-    if (n.ad) router.push(`/ads/${n.ad._id}${n.type === "comment" ? "#comments" : ""}`);
+    if (n.ad) router.push(`/ads/${n.ad._id}`);
   };
 
   const content = (
@@ -101,7 +98,7 @@ export function NotificationBell() {
               <button
                 type="button"
                 onClick={() => openNotification(n)}
-                className={`flex w-full cursor-pointer gap-3 px-3 py-2 text-left hover:bg-gray-50 ${n.read ? "" : "bg-yellow-50"}`}
+                className={`flex w-full cursor-pointer gap-3 px-3 py-2 text-left hover:bg-page ${n.read ? "" : "bg-brand-light/50"}`}
               >
                 <div className="relative">
                   {n.actor ? (
@@ -109,7 +106,7 @@ export function NotificationBell() {
                   ) : (
                     <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100">{ICONS[n.type]}</span>
                   )}
-                  <span className="absolute -right-1 -bottom-1 rounded-full bg-white px-0.5 text-xs">{ICONS[n.type]}</span>
+                  <span className="absolute -right-1 -bottom-1 rounded-full bg-surface px-0.5 text-xs">{ICONS[n.type]}</span>
                 </div>
                 <div className="min-w-0 flex-1 text-sm">
                   <p className="leading-snug">{message(n)}</p>

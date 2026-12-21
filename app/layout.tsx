@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
-import { Poppins} from "next/font/google";
+import { Inter, Newsreader } from "next/font/google";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { Providers } from "@/components/providers";
 import { APP_NAME } from "@/config/constants";
 import "./globals.css";
 
-const geistSans = Poppins({
+// Body text: clean sans. Headings: editorial serif (see h1–h3 in globals.css).
+const geistSans = Inter({
   variable: "--font-geist-sans",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+});
+
+const serifDisplay = Newsreader({
+  variable: "--font-serif-display",
+  subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
@@ -18,7 +23,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} h-full antialiased`}>
+    <html lang="en" className={`${geistSans.variable} ${serifDisplay.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-page text-ink">
         <AntdRegistry layer>
           <Providers>{children}</Providers>

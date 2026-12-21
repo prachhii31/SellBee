@@ -1,24 +1,30 @@
 import "server-only";
-import type { QueryFilter, SortOrder } from "mongoose";
+import { categoryFields, fields, rangeKey, requiredField, unit } from "@/config/category-fields";
+import { Types, type PipelineStage, type QueryFilter, type SortOrder } from "mongoose";
 import { connectDB } from "@/lib/db";
 import { emptyPage, paginate } from "@/lib/paginate";
 import { HttpError } from "@/lib/response";
 import { serialize } from "@/lib/utils";
 import { isObjectId } from "@/lib/validation";
-import { ADS_PAGE_SIZE } from "@/config/constants";
+import { ADS_PAGE_SIZE, RENEW_WINDOW_DAYS } from "@/config/constants";
 import { Category } from "@/features/categories/category.model";
 import "@/features/auth/user.model"; // registers the User model for populate()
-import { Comment } from "@/features/comments/comment.model";
 import { Notification } from "@/features/notifications/notification.model";
 import { notify } from "@/features/notifications/notifications.service";
 import { Wishlist } from "@/features/wishlist/wishlist.model";
+import { getSettings } from "@/features/settings/settings.service";
 import { Ad, type AdDoc } from "./ad.model";
+import { canRenew } from "./ads.utils";
 import type { AdFilters, CreateAdInput, UpdateAdInput } from "./ads.schema";
 import type { AdDTO, Paginated } from "./ads.types";
 
 /** Same populate config everywhere an ad is shown. */
 const AD_POPULATE = [
-  { path: "category", select: "name slug" },
+  {
+    path: "category",
+    select: "name slug parent",
+    populate: { path: "parent", select: "name slug" }, // main category of the subcategory
+  },
   { path: "seller", select: "name phone avatar createdAt" },
 ];
 
@@ -26,22 +32,35 @@ const SORTS: Record<AdFilters["sort"], Record<string, SortOrder>> = {
   newest: { createdAt: -1 },
   price_asc: { price: 1 },
   price_desc: { price: -1 },
+
 };
+
+/** Ads the public may see: active and not expired. Every public list starts from this. */
+const liveAdsFilter = () => ({ status: "active" as const, expiresAt: { $gt: new Date() } });
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 async function buildFilter(filters: AdFilters): Promise<QueryFilter<AdDoc> | null> {
-  const filter: QueryFilter<AdDoc> = { status: "active" };
+  const filter: QueryFilter<AdDoc> = liveAdsFilter();
 
   if (filters.q) {
     const rx = new RegExp(escapeRegex(filters.q), "i");
     filter.$or = [{ title: rx }, { description: rx }];
   }
   if (filters.category) {
-    const category = await Category.findOne({ slug: filters.category }).select("_id").lean();
+    const category = await Category.findOne({ slug: filters.category }).select("_id parent").lean();
     if (!category) return null; // unknown category → no results
-    filter.category = category._id;
+
+    if (category.parent) {
+      // Subcategory clicked → only its own ads
+      filter.category = category._id;
+    } else {
+      // Main category / View All → its own ads + all its subcategories' ads
+      const subs = await Category.find({ parent: category._id }).select("_id").lean();
+      filter.category = { $in: [category._id, ...subs.map((s) => s._id)] };
+    }
   }
+  if (filters.state) filter["location.state"] = new RegExp(`^${escapeRegex(filters.state)}$`, "i");
   if (filters.city) filter["location.city"] = new RegExp(`^${escapeRegex(filters.city)}$`, "i");
   if (filters.condition) filter.condition = filters.condition;
   if (filters.minPrice != null || filters.maxPrice != null) {
@@ -50,7 +69,77 @@ async function buildFilter(filters: AdFilters): Promise<QueryFilter<AdDoc> | nul
       ...(filters.maxPrice != null && { $lte: filters.maxPrice }),
     };
   }
+  for (const key of categoryFields(filters.category)) {
+    const path = "attributes." + key;
+    const value = filters[key];
+    if (Array.isArray(value) && value.length) filter[path] = { $in: value };
+    const min = filters[rangeKey(key, "min")];
+    const max = filters[rangeKey(key, "max")];
+    if (typeof min === "number" || typeof max === "number") {
+      filter[path] = {
+        ...(typeof min === "number" && { $gte: min }),
+        ...(typeof max === "number" && { $lte: max }),
+      };
+    }
+  }
   return filter;
+}
+
+type Bucket = { value: string; count: number };
+type Stats = { low: number; high: number; average: number };
+export type SearchStats = {
+  counts: Record<string, Bucket[]>;
+  ranges: Record<string, Stats>;
+};
+
+// Exclude a facet's own selection so buyers can see alternative choices.
+export async function searchStats(filters: AdFilters): Promise<SearchStats> {
+  await connectDB();
+  const filter = await buildFilter(filters);
+  const stats: SearchStats = { counts: {}, ranges: {} };
+  if (!filter) return stats;
+  const base = { ...filter };
+  delete base.price;
+  delete base["location.city"];
+  const keys = categoryFields(filters.category);
+  for (const key of keys) delete base["attributes." + key];
+  const facets: Record<string, PipelineStage.FacetPipelineStage[]> = {};
+  const paths = ["price", "location.city", ...keys.map(key => "attributes." + key)];
+  for (const path of paths) {
+    const rest = Object.fromEntries(paths.filter(p => p !== path && filter[p] != null).map(p => [p, filter[p]]));
+    const name = path.split(".").pop()!;
+    const numeric = name === "price" || keys.some(key => key === name && unit(key) !== undefined);
+    const ref = "$" + path;
+    facets[name] = numeric ? [
+      { $match: { ...rest, [path]: { $type: "number" } } },
+      { $group: { _id: null, low: { $min: ref }, high: { $max: ref }, average: { $avg: ref } } },
+    ] : [
+      { $match: { ...rest, [path]: { $type: "string", $ne: "" } } },
+      { $group: { _id: ref, count: { $sum: 1 } } },
+      { $sort: { count: -1, _id: 1 } },
+      { $limit: 150 },
+      { $project: { _id: 0, value: "$_id", count: 1 } },
+    ];
+  }
+  facets.summary = [
+    { $match: filter },
+    { $group: { _id: null, low: { $min: "$price" }, high: { $max: "$price" }, average: { $avg: "$price" } } },
+  ];
+  const common = { ...base };
+  delete common.category;
+  const [result, categories] = await Promise.all([
+    Ad.aggregate([{ $match: base }, { $facet: facets }]),
+    Ad.aggregate([{ $match: common }, { $group: { _id: "$category", count: { $sum: 1 } } }]),
+  ]);
+  stats.counts.category = categories.map(row => ({ value: String(row._id), count: row.count }));
+  for (const name of Object.keys(facets)) {
+    const rows = result[0]?.[name] ?? [];
+    if (rows[0]?.average != null) {
+      const { low, high, average } = rows[0];
+      stats.ranges[name] = { low, high, average };
+    } else stats.counts[name] = rows;
+  }
+  return stats;
 }
 
 export async function listAds(filters: AdFilters): Promise<Paginated<AdDTO>> {
@@ -79,14 +168,26 @@ export async function getAdById(id: string, { incrementViews = false } = {}): Pr
   return ad ? serialize<AdDTO>(ad) : null;
 }
 
-export async function listAdsBySeller(sellerId: string): Promise<AdDTO[]> {
+/** A seller's ads, newest first. activeOnly hides sold ads (for the public seller page). */
+export async function listAdsBySeller(sellerId: string, { activeOnly = false } = {}): Promise<AdDTO[]> {
+  if (!isObjectId(sellerId)) return [];
   await connectDB();
-  const ads = await Ad.find({ seller: sellerId }).sort({ createdAt: -1 }).populate(AD_POPULATE).lean();
+  const filter = activeOnly ? { seller: sellerId, ...liveAdsFilter() } : { seller: sellerId };
+  const ads = await Ad.find(filter).sort({ createdAt: -1 }).populate(AD_POPULATE).lean();
   return serialize<AdDTO[]>(ads);
 }
 
-async function assertCategoryExists(categoryId: string) {
-  if (!(await Category.exists({ _id: categoryId }))) throw new HttpError(422, "Unknown category");
+async function validateAttributes(categoryId: string, attributes: AdDoc["attributes"]) {
+  const category = await Category.findOne({ _id: categoryId, parent: { $ne: null } }).select("slug").lean();
+  if (!category) throw new HttpError(422, "Choose a subcategory");
+  const keys = categoryFields(category.slug);
+  for (const key of keys) {
+    const value = attributes?.[key];
+    if (requiredField(category.slug, key) && (value == null || value === "")) {
+      throw new HttpError(422, fields[key].label + " is required");
+    }
+  }
+  return Object.fromEntries(keys.filter(key => attributes?.[key] != null).map(key => [key, attributes?.[key]]));
 }
 
 async function findOwnedAd(id: string, sellerId: string) {
@@ -98,18 +199,40 @@ async function findOwnedAd(id: string, sellerId: string) {
   return ad;
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Expiry for an ad posted / renewed / republished now, using the admin's setting. */
+async function freshExpiry() {
+  const { adExpiryDays } = await getSettings();
+  return new Date(Date.now() + adExpiryDays * DAY_MS);
+}
+
+/** The admin decides how many photos an ad may have (Site settings). */
+async function checkImageLimit(images?: string[]) {
+  const { maxAdImages } = await getSettings();
+  if (images && images.length > maxAdImages) throw new HttpError(400, `You can add up to ${maxAdImages} photos`);
+}
+
 export async function createAd(sellerId: string, input: CreateAdInput) {
   await connectDB();
-  await assertCategoryExists(input.category);
-  const ad = await Ad.create({ ...input, seller: sellerId });
+  await checkImageLimit(input.images);
+  const attributes = await validateAttributes(input.category, input.attributes);
+  const ad = await Ad.create({ ...input, attributes, seller: sellerId, expiresAt: await freshExpiry() });
   return { _id: String(ad._id) };
 }
 
 export async function updateAd(id: string, sellerId: string, input: UpdateAdInput) {
   const ad = await findOwnedAd(id, sellerId);
-  if (input.category) await assertCategoryExists(input.category);
+  await checkImageLimit(input.images);
+  if (input.attributes || input.category) {
+    const category = input.category ?? String(ad.category);
+    const attributes = input.attributes ?? (category === String(ad.category) ? ad.attributes : undefined);
+    input.attributes = await validateAttributes(category, attributes);
+  }
   const justSold = ad.status !== "sold" && input.status === "sold";
+  const republished = ad.status === "sold" && input.status === "active";
   ad.set(input);
+  if (republished) ad.expiresAt = await freshExpiry(); // relisting starts a fresh expiry period
   await ad.save();
 
   // Let everyone who saved this ad know it's gone.
@@ -123,19 +246,30 @@ export async function updateAd(id: string, sellerId: string, input: UpdateAdInpu
 export async function deleteAd(id: string, sellerId: string) {
   const ad = await findOwnedAd(id, sellerId);
   await ad.deleteOne();
-  // Don't leave orphaned comments, saves or notifications behind.
+  // Don't leave orphaned saves or notifications behind.
   await Promise.all([
-    Comment.deleteMany({ ad: id }),
     Wishlist.deleteMany({ ad: id }),
     Notification.deleteMany({ ad: id }),
   ]);
   return { _id: id };
 }
+/** Gives an ad another 30 days. Only its seller, and only near or after expiry. */
+export async function renewAd(id: string, sellerId: string) {
+  const ad = await findOwnedAd(id, sellerId);
+  if (ad.status === "sold") throw new HttpError(400, "Sold ads can't be renewed. Republish it instead");
+  if (!canRenew(ad.expiresAt)) {
+    throw new HttpError(400, `You can renew an ad in its last ${RENEW_WINDOW_DAYS} days or after it expires`);
+  }
+  ad.expiresAt = await freshExpiry();
+  await ad.save();
+  return { _id: String(ad._id), expiresAt: ad.expiresAt.toISOString() };
+}
+
 /** Number of active ads in each category, keyed by category id. */
 export async function countActiveAdsByCategory(): Promise<Record<string, number>> {
   await connectDB();
   const rows = await Ad.aggregate<{ _id: unknown; count: number }>([
-    { $match: { status: "active" } },
+    { $match: liveAdsFilter() },
     { $group: { _id: "$category", count: { $sum: 1 } } },
   ]);
   return Object.fromEntries(rows.map((r) => [String(r._id), r.count]));
@@ -154,7 +288,36 @@ export async function incrementAdViews(id: string, viewerId: string | null) {
 export async function getAdStats(id: string) {
   if (!isObjectId(id)) throw new HttpError(404, "Ad not found");
   await connectDB();
-  const ad = await Ad.findById(id).select("views commentsCount").lean();
+  const ad = await Ad.findById(id).select("views").lean();
   if (!ad) throw new HttpError(404, "Ad not found");
-  return { views: ad.views ?? 0, commentsCount: ad.commentsCount ?? 0 };
+  return { views: ad.views ?? 0 };
+}
+
+/** Numbers for the seller dashboard. */
+export async function getSellerStats(sellerId: string) {
+  await connectDB();
+  const now = new Date();
+  const mine = { seller: sellerId };
+  const [total, active, sold, expired, viewsAgg, adIds, topAds] = await Promise.all([
+    Ad.countDocuments(mine),
+    Ad.countDocuments({ ...mine, status: "active", expiresAt: { $gt: now } }),
+    Ad.countDocuments({ ...mine, status: "sold" }),
+    Ad.countDocuments({ ...mine, status: "active", expiresAt: { $lte: now } }),
+    Ad.aggregate<{ views: number }>([
+      { $match: { seller: new Types.ObjectId(sellerId) } },
+      { $group: { _id: null, views: { $sum: "$views" } } },
+    ]),
+    Ad.find(mine).distinct("_id"),
+    Ad.find(mine).sort({ views: -1 }).limit(5).select("title views status").lean(),
+  ]);
+  const saves = await Wishlist.countDocuments({ ad: { $in: adIds } });
+  return {
+    total,
+    active,
+    sold,
+    expired,
+    saves,
+    views: viewsAgg[0]?.views ?? 0,
+    topAds: topAds.map((a) => ({ _id: String(a._id), title: a.title, views: a.views ?? 0, status: a.status })),
+  };
 }

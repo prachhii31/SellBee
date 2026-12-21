@@ -20,11 +20,19 @@ export function Providers({ children }: { children: ReactNode }) {
           colorTextSecondary: theme.textMuted,
           colorBorder: theme.border,
           colorBgLayout: theme.bg,
-          borderRadius: 10,
+          colorBgContainer: theme.surface,
+          colorBgElevated: theme.surface,
+          colorSplit: theme.border,
+          borderRadius: 4,
+          borderRadiusLG: 6,
+          boxShadow: "none",
+          boxShadowSecondary: "0 12px 32px -12px rgba(0,0,0,.18)",
           fontFamily: "var(--font-geist-sans), sans-serif",
         },
-          components: {
-          Button: { primaryColor: theme.ink, fontWeight: 600 },
+        components: {
+          Button: { primaryColor: "#ffffff", fontWeight: 500, primaryShadow: "none", defaultShadow: "none" },
+          Card: { colorBgContainer: theme.surface },
+          Typography: { fontFamilyCode: "inherit" },
         },
       }}
     >

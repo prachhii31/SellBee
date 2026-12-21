@@ -1,28 +1,72 @@
 import Link from "next/link";
 import { APP_NAME } from "@/config/constants";
+import { FooterSocial } from "./footer-social";
+
+function cityLinks(cities: string[]) {
+  return cities.map(label => ({ label, href: "/search?city=" + encodeURIComponent(label) }));
+}
+
+const columns = [
+  { title: "Popular locations", links: cityLinks(["Kolkata", "Mumbai", "Chennai", "Pune"]) },
+  { title: "Trending locations", links: cityLinks(["Bhubaneswar", "Hyderabad", "Chandigarh", "Nashik"]) },
+  {
+    title: "About SellBee",
+    links: [
+      { href: "/help#about", label: "About us" },
+      { href: "/help#buying", label: "How to buy" },
+      { href: "/help#selling", label: "How to sell" },
+      { href: "/help#sitemap", label: "Sitemap" },
+    ],
+  },
+  {
+    title: "Marketplace",
+    links: [
+      { href: "/search", label: "Browse ads" },
+      { href: "/post", label: "Post an ad" },
+      { href: "/my-ads", label: "My ads" },
+      { href: "/wishlist", label: "Wishlist" },
+    ],
+  },
+];
 
 export function Footer() {
   return (
-    <footer className="mt-auto bg-ink text-gray-300">
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:grid-cols-3">
-        <div>
-          <p className="text-lg font-bold text-accent">🐝 {APP_NAME}</p>
-          <p className="mt-2 text-sm">Buy and sell anything near you.</p>
-        </div>
-        <div className="flex flex-col gap-1 text-sm">
-          <Link href="/search">Browse ads</Link>
-          <Link href="/post">Post an ad</Link>
-          <Link href="/my-ads">My ads</Link>
-        </div>
-        <div className="flex flex-col gap-1 text-sm">
-          <Link href="/wishlist">Wishlist</Link>
-          <Link href="/login">Login</Link>
-          <Link href="/register">Create account</Link>
+    <footer className="mt-auto border-t border-line bg-surface text-ink">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-7 px-4 py-9 sm:grid-cols-3 lg:grid-cols-5">
+        {columns.map(({ title, links }) => (
+          <nav key={title} aria-label={title}>
+            <h2 className="mb-3 font-sans text-sm font-bold uppercase tracking-wide">{title}</h2>
+            <ul className="space-y-1.5 text-sm text-neutral-600">
+              {links.map(({ label, href }) => (
+                <li key={href}>
+                  <Link href={href} prefetch={false} className="hover:text-ink hover:underline">{label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+        <div className="col-span-2 lg:col-span-1"><FooterSocial /></div>
+      </div>
+
+      <div className="bg-[#064985] text-white [&_*]:text-white!">
+        <div className="mx-auto max-w-7xl px-4">
+          <div className="flex justify-center py-6 text-center">
+            <Link href="/" className="w-fit">
+              <span className="block text-2xl font-medium uppercase tracking-[0.26em]">{APP_NAME}</span>
+              <span className="mt-1 block text-xs">Buy and sell near you.</span>
+            </Link>
+          </div>
+          <div className="flex flex-wrap justify-between gap-4 border-t border-white/25 py-5 text-xs">
+            <nav aria-label="Quick links" className="flex flex-wrap gap-4">
+              <Link href="/help" className="hover:underline">Help</Link>
+              <Link href="/help#sitemap" className="hover:underline">Sitemap</Link>
+              <Link href="/login" className="hover:underline">Login</Link>
+              <Link href="/register" className="hover:underline">Create account</Link>
+            </nav>
+            <p>&copy; {APP_NAME}. All rights reserved.</p>
+          </div>
         </div>
       </div>
-      <p className="border-t border-white/10 py-4 text-center text-xs">
-        © {APP_NAME}. All rights reserved.
-      </p>
     </footer>
   );
 }

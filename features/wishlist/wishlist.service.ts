@@ -44,3 +44,14 @@ export async function toggleWishlist(userId: string, adId: string) {
   await notify({ user: String(ad.seller), actor: userId, type: "wishlist", ad: adId });
   return { adId, saved: true };
 }
+
+/** Numbers for the buyer dashboard. */
+export async function getBuyerStats(userId: string) {
+  await connectDB();
+  const adIds = await Wishlist.find({ user: userId }).distinct("ad");
+  const [live, sold] = await Promise.all([
+    Ad.countDocuments({ _id: { $in: adIds }, status: "active", expiresAt: { $gt: new Date() } }),
+    Ad.countDocuments({ _id: { $in: adIds }, status: "sold" }),
+  ]);
+  return { saved: adIds.length, live, sold };
+}

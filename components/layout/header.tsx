@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, Dropdown, Skeleton } from "antd";
+import { CategoryBar } from "./category-bar";
 import {
   DownOutlined,
   EnvironmentFilled,
@@ -13,6 +13,9 @@ import {
   PlusCircleOutlined,
   ProfileOutlined,
   SearchOutlined,
+  SettingOutlined,
+  ShopOutlined,
+  ShoppingOutlined,
   UserOutlined,
 } from "@ant-design/icons";
 import { LinkButton } from "@/components/ui/link-button";
@@ -36,23 +39,20 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-line bg-page/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-4 py-3 md:flex-nowrap">
-        {/* Logo: mascot + two-tone name */}
-        <Link href="/" className="flex shrink-0 items-center gap-2">
-          <Image src="/logo.png" alt="" width={44} height={44} priority />
-          <span className="text-2xl font-extrabold tracking-tight">
-            <span className="text-ink">Sell</span> <span className="text-brand">Bee</span>
-          </span>
+        {/* Logo: wide-spaced wordmark */}
+        <Link href="/" className="flex shrink-0 items-center" aria-label="SellBee home">
+          <span className="text-2xl font-light tracking-[0.3em] text-ink uppercase">SellBee</span>
         </Link>
 
-        {/* Search pill with yellow button inside */}
+        {/* Search box with black button inside */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
             search();
           }}
-          className="order-last flex w-full items-center gap-2 rounded-full border border-line bg-white py-1 pr-1 pl-4 shadow-sm md:order-0 md:mx-4 md:flex-1"
+          className="order-last flex w-full items-center gap-2 rounded-md border border-line bg-surface py-1 pr-1 pl-3 md:order-0 md:mx-6 md:flex-1"
         >
           <SearchOutlined className="text-muted" />
           <input
@@ -62,7 +62,7 @@ export function Header() {
             aria-label="Search ads"
             className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted"
           />
-          <Button type="primary" htmlType="submit" shape="round">
+          <Button type="primary" htmlType="submit">
             Search
           </Button>
         </form>
@@ -83,7 +83,7 @@ export function Header() {
 
           <span className="hidden h-6 w-px bg-line lg:block" />
 
-          <Link href="/wishlist" aria-label="Wishlist" className="text-xl text-ink hover:text-brand-dark">
+          <Link href="/dashboard/buyer/saved" aria-label="Saved ads" className="text-xl text-ink hover:text-brand-dark">
             <HeartOutlined />
           </Link>
           <NotificationBell />
@@ -97,8 +97,16 @@ export function Header() {
                 items: [
                   { key: "name", label: <strong>{user.name}</strong>, disabled: true },
                   { type: "divider" },
-                  { key: "my-ads", icon: <ProfileOutlined />, label: <Link href="/my-ads">My ads</Link> },
-                  { key: "wishlist", icon: <HeartOutlined />, label: <Link href="/wishlist">Wishlist</Link> },
+                  { key: "profile", icon: <UserOutlined />, label: <Link href="/profile">My profile</Link> },
+                  // Everyone can sell, admins included: always show their own ads (with edit / mark sold / delete).
+                  { key: "my-ads", icon: <ProfileOutlined />, label: <Link href="/dashboard/seller/ads">My ads</Link> },
+                  // Admins manage buyers and sellers from the admin panel; everyone else gets their own dashboards.
+                  ...(user.role === "admin"
+                    ? [{ key: "admin", icon: <SettingOutlined />, label: <Link href="/admin">Admin panel</Link> }]
+                    : [
+                        { key: "buyer", icon: <ShoppingOutlined />, label: <Link href="/dashboard/buyer">Buyer dashboard</Link> },
+                        { key: "seller", icon: <ShopOutlined />, label: <Link href="/dashboard/seller">Seller dashboard</Link> },
+                      ]),
                   { type: "divider" },
                   {
                     key: "logout",
@@ -123,11 +131,12 @@ export function Header() {
             </Link>
           )}
 
-          <LinkButton href="/post" type="primary" shape="round" size="large" icon={<PlusCircleOutlined />}>
+          <LinkButton href="/post" type="primary" size="large" icon={<PlusCircleOutlined />}>
             Sell Now
           </LinkButton>
         </div>
       </div>
+      <CategoryBar />
     </header>
   );
 }

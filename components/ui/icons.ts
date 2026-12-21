@@ -4,7 +4,6 @@
 // directly. Re-export the icons they need from this client boundary instead.
 export {
   CalendarOutlined,
-  CommentOutlined,
   EnvironmentOutlined,
   EyeOutlined,
   PhoneOutlined,

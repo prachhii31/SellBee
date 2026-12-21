@@ -5,11 +5,11 @@ const notificationSchema = new Schema(
   {
     /** Who receives it. */
     user: { type: Types.ObjectId, ref: "User", required: true },
-    /** Who caused it (commenter, person who saved). Empty for system events. */
+    /** Who caused it (person who saved). Empty for system events. */
     actor: { type: Types.ObjectId, ref: "User" },
     type: { type: String, enum: NOTIFICATION_TYPES, required: true },
     ad: { type: Types.ObjectId, ref: "Ad" },
-    /** Short preview, e.g. the start of a comment. */
+    /** Short preview. */
     text: { type: String, maxlength: 120 },
     read: { type: Boolean, default: false },
   },

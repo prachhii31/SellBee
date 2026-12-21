@@ -11,6 +11,7 @@ import {
   SkinOutlined,
   ThunderboltOutlined,
   ToolOutlined,
+  TruckOutlined,
 } from "@ant-design/icons";
 
 const ICONS = {
@@ -26,6 +27,7 @@ const ICONS = {
   SkinOutlined,
   ThunderboltOutlined,
   ToolOutlined,
+  TruckOutlined,
 };
 
 /** Maps the icon name stored on a category to an Ant Design icon. */

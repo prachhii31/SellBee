@@ -4,7 +4,7 @@ import { serialize } from "@/lib/utils";
 import "@/features/auth/user.model"; // registers User for populate()
 import "@/features/ads/ad.model"; // registers Ad for populate()
 import { Notification } from "./notification.model";
-import type { NotificationList, NotificationType } from "./notifications.types";
+import { NOTIFICATION_TYPES, type NotificationList, type NotificationType } from "./notifications.types";
 
 const LIST_LIMIT = 20;
 
@@ -18,7 +18,7 @@ type NewNotification = {
 
 /**
  * Creates notifications. Skips people notifying themselves, and never throws:
- * a failed notification must not break the comment/save/update that caused it.
+ * a failed notification must not break the save or update that caused it.
  */
 export async function notify(input: NewNotification | NewNotification[]) {
   const rows = (Array.isArray(input) ? input : [input])
@@ -36,13 +36,13 @@ export async function notify(input: NewNotification | NewNotification[]) {
 export async function listNotifications(userId: string): Promise<NotificationList> {
   await connectDB();
   const [items, unread] = await Promise.all([
-    Notification.find({ user: userId })
+    Notification.find({ user: userId, type: { $in: NOTIFICATION_TYPES } })
       .sort({ createdAt: -1 })
       .limit(LIST_LIMIT)
       .populate({ path: "actor", select: "name avatar" })
       .populate({ path: "ad", select: "title images" })
       .lean(),
-    Notification.countDocuments({ user: userId, read: false }),
+    Notification.countDocuments({ user: userId, type: { $in: NOTIFICATION_TYPES }, read: false }),
   ]);
   return { items: serialize(items), unread };
 }

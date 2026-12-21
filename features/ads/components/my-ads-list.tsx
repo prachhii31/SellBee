@@ -1,88 +1,106 @@
 "use client";
 
 import Link from "next/link";
-import { Alert, Button, Empty, List, Listy, Popconfirm, Tag, Typography } from "antd";
-import { CheckOutlined, CommentOutlined, DeleteOutlined, EditOutlined, EyeOutlined, RedoOutlined } from "@ant-design/icons";
+import { ShareButton } from "@/components/ui/share-button";
+import { Alert, Button, Empty, Popconfirm, Spin, Tag, Typography } from "antd";
+import {
+  CheckOutlined,
+  ClockCircleOutlined,
+  DeleteOutlined,
+  EditOutlined,
+  EyeOutlined,
+  RedoOutlined,
+} from "@ant-design/icons";
 import { LinkButton } from "@/components/ui/link-button";
 import { useAction } from "@/hooks/use-action";
 import { formatPrice, timeAgo } from "@/lib/utils";
 import type { AdStatus } from "../ads.types";
+import { canRenew } from "../ads.utils";
 import { useMyAds } from "../hooks/use-my-ads";
+import { AdExpiryBadge } from "./ad-expiry-badge";
 
 export function MyAdsList() {
-  const { ads, loading, error, setStatus, remove } = useMyAds();
+  const { ads, loading, error, setStatus, renew, remove } = useMyAds();
   const changeStatus = useAction((id: string, status: AdStatus) => setStatus(id, status), {
     success: () => "Ad updated",
   });
   const deleteAd = useAction(remove, { success: "Ad deleted" });
+  const renewAd = useAction(renew, { success: "Ad renewed for 30 more days" });
 
   if (error) return <Alert type="error" title={error} showIcon />;
 
   return (
-    <List
-      loading={loading}
-      dataSource={ads}
-      locale={{
-        emptyText: ( 
-          <Empty description="You haven't posted any ads yet">
-            <LinkButton href="/post" type="primary">
-              Post your first ad
-            </LinkButton>
-          </Empty>
-        ),
-      }}
-      renderItem={(ad) => (
-        <List.Item
-          className="mb-3 rounded-lg bg-white px-4!"
-          actions={[
-            <LinkButton key="edit" href={`/ads/${ad._id}/edit`} icon={<EditOutlined />}>
-              Edit
-            </LinkButton>,
-            ad.status === "active" ? (
-              <Button key="sold" icon={<CheckOutlined />} onClick={() => changeStatus.run(ad._id, "sold")}>
-                Mark sold
-              </Button>
-            ) : (
-              <Button key="relist" icon={<RedoOutlined />} onClick={() => changeStatus.run(ad._id, "active")}>
-                Republish
-              </Button>
-            ),
-            <Popconfirm
-              key="delete"
-              title="Delete this ad?"
-              description="This can't be undone."
-              okButtonProps={{ danger: true }}
-              onConfirm={() => deleteAd.run(ad._id)}
-            >
-              <Button danger icon={<DeleteOutlined />} aria-label="Delete ad" />
-            </Popconfirm>,
-          ]}
-        >
-          <List.Item.Meta
-            avatar={
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={ad.images[0]} alt="" className="h-20 w-28 rounded object-cover" />
-            }
-            title={
-              <Link href={`/ads/${ad._id}`}>
-                {ad.title} <Tag color={ad.status === "active" ? "green" : "default"}>{ad.status.toUpperCase()}</Tag>
-              </Link>
-            }
-            description={
-              <div className="flex flex-wrap gap-x-4">
+    <Spin spinning={loading}>
+      {!loading && ads.length === 0 ? (
+        <Empty description="You haven't posted any ads yet">
+          <LinkButton href="/post" type="primary">
+            Post your first ad
+          </LinkButton>
+        </Empty>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {ads.map((ad) => (
+            <li key={ad._id} className="flex flex-col gap-4 rounded-md border border-line bg-surface p-4 md:flex-row md:items-center">
+              <div className="flex min-w-0 flex-1 gap-4">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={ad.images[0]} alt="" className="h-20 w-28 shrink-0 rounded object-cover" />
+                <div className="min-w-0">
+                  <Link href={`/ads/${ad._id}`} className="font-semibold text-ink">
+                    {ad.title} <Tag color={ad.status === "active" ? "green" : "default"}>{ad.status.toUpperCase()}</Tag>
+                  </Link>
+                  <div className="mt-1 flex flex-wrap gap-x-4 text-gray-500">
                 <Typography.Text strong>{formatPrice(ad.price)}</Typography.Text>
                 <span>
                   <EyeOutlined /> {ad.views} views
                 </span>
-                <Link href={`/ads/${ad._id}`} className="text-inherit!">
-                  <CommentOutlined /> {ad.commentsCount ?? 0} comments
-                </Link>
                 <span>Posted {timeAgo(ad.createdAt)}</span>
+                {ad.status === "active" && (
+                  <span className="flex items-center gap-2">
+                    <AdExpiryBadge expiresAt={ad.expiresAt} />
+                    {canRenew(ad.expiresAt) && (
+                      <Button
+                        size="small"
+                        type="primary"
+                        icon={<ClockCircleOutlined />}
+                        loading={renewAd.pending}
+                        onClick={() => renewAd.run(ad._id)}
+                      >
+                        Renew
+                      </Button>
+                    )}
+                  </span>
+                )}
+                  </div>
+                </div>
               </div>
-            }
-          />
-        </List.Item>
+
+              <div className="flex flex-wrap gap-2">
+                <LinkButton href={`/ads/${ad._id}/edit`} icon={<EditOutlined />}>
+                  Edit
+                </LinkButton>
+                <ShareButton path={`/ads/${ad._id}`} title={ad.title} text={formatPrice(ad.price)} />
+                {ad.status === "active" ? (
+                  <Button icon={<CheckOutlined />} onClick={() => changeStatus.run(ad._id, "sold")}>
+                    Mark sold
+                  </Button>
+                ) : (
+                  <Button icon={<RedoOutlined />} onClick={() => changeStatus.run(ad._id, "active")}>
+                    Republish
+                  </Button>
+                )}
+                <Popconfirm
+                  title="Delete this ad?"
+                  description="This can't be undone."
+                  okButtonProps={{ danger: true }}
+                  onConfirm={() => deleteAd.run(ad._id)}
+                >
+                  <Button danger icon={<DeleteOutlined />} aria-label="Delete ad" />
+                </Popconfirm>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
-    />
+    </Spin>
   );
 }

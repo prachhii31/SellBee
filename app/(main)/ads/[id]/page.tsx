@@ -1,16 +1,19 @@
+import { specifications } from "@/config/category-fields";
 import Link from "next/link";
+import { ShareButton } from "@/components/ui/share-button";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Breadcrumb, Card, Descriptions, Skeleton, Tag } from "antd";
+import { Alert, Breadcrumb, Card, Descriptions, Skeleton, Tag } from "antd";
 import { CalendarOutlined, EnvironmentOutlined, PhoneOutlined } from "@/components/ui/icons";
 import { PageContainer } from "@/components/ui/page-container";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { AdGallery } from "@/features/ads/components/ad-gallery";
 import { getAdById } from "@/features/ads/ads.service";
+import { isExpired } from "@/features/ads/ads.utils";
+import { getSessionUserId } from "@/lib/session";
 import { WishlistButton } from "@/features/wishlist/components/wishlist-button";
 import { formatPrice, timeAgo } from "@/lib/utils";
-import { AdStatsProvider, CommentsCount, ViewsCount } from "@/features/ads/components/ad-stats";
-import { CommentSection } from "@/features/comments/components/comment-section";
+import { ViewsCount } from "@/features/ads/components/ad-stats";
 
 export default function AdPage({ params }: PageProps<"/ads/[id]">) {
   return (
@@ -24,41 +27,55 @@ export default function AdPage({ params }: PageProps<"/ads/[id]">) {
 
 async function AdDetails({ params }: { params: PageProps<"/ads/[id]">["params"] }) {
   const { id } = await params;
-  const ad = await getAdById(id);
+  const [ad, viewerId] = await Promise.all([getAdById(id), getSessionUserId()]);
   if (!ad) notFound();
 
+  // Expired ads are hidden from everyone except their seller.
+  const isOwner = viewerId === ad.seller._id;
+  const expired = isExpired(ad.expiresAt);
+  if (expired && !isOwner) notFound();
+
   return (
-    <AdStatsProvider adId={ad._id} initial={{ views: ad.views, commentsCount: ad.commentsCount ?? 0 }}>
+    <>
       <Breadcrumb
         className="mb-4"
-        items={[
-          { title: <Link href="/">Home</Link> },
-          { title: <Link href={`/search?category=${ad.category.slug}`}>{ad.category.name}</Link> },
-          { title: ad.title },
-        ]}
+      items={[
+        { title: <Link href="/">Home</Link> },
+        ...(ad.category.parent
+          ? [{ title: <Link href={`/search?category=${ad.category.parent.slug}`}>{ad.category.parent.name}</Link> }]
+        : []),
+        { title: <Link href={`/search?category=${ad.category.slug}`}>{ad.category.name}</Link> },
+        { title: ad.title },
+    ]}
       />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-        <div className="flex flex-col gap-6">
-          <AdGallery images={ad.images} title={ad.title} />
-          <Card title="Details">
-            <Descriptions column={{ xs: 1, sm: 2 }}>
-              <Descriptions.Item label="Category">{ad.category.name}</Descriptions.Item>
-              <Descriptions.Item label="Condition">
-                <Tag color={ad.condition === "new" ? "green" : "blue"}>{ad.condition.toUpperCase()}</Tag>
-              </Descriptions.Item>
-            </Descriptions>
-            <h3 className="mb-2 mt-4 font-semibold">Description</h3>
-            <p className="whitespace-pre-line text-gray-700">{ad.description}</p>
-          </Card>
-          <CommentSection adId={ad._id} sellerId={ad.seller._id} />
-        </div>
+      {expired && (
+        <Alert
+          className="mb-4"
+          type="warning"
+          showIcon
+          title="This ad has expired and is hidden from buyers"
+          description={<Link href="/my-ads">Renew it from My ads to put it back online for 30 more days.</Link>}
+        />
+      )}
 
-        <div className="flex flex-col gap-6">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="min-w-0">
+          <AdGallery images={ad.images} title={ad.title} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-6">
           <Card>
             <div className="flex items-start justify-between gap-2">
-              <h1 className="text-3xl font-extrabold">{formatPrice(ad.price)}</h1>
-              <WishlistButton adId={ad._id} />
+              <h1 className="text-4xl">{formatPrice(ad.price)}{ad.category.slug.startsWith("jobs-") && <small className="text-sm"> / month</small>}</h1>
+              <div className="flex items-center gap-2">
+               <ShareButton
+                 iconOnly
+                 path={`/ads/${ad._id}`}
+                 title={ad.title}
+                 text={`${formatPrice(ad.price)} on SellBee`}
+               />
+               <WishlistButton adId={ad._id} />
+              </div>
             </div>
             <p className="mt-1 text-lg text-gray-700">{ad.title}</p>
             {ad.status === "sold" && <Tag color="red" className="mt-2">This item has been sold</Tag>}
@@ -69,19 +86,37 @@ async function AdDetails({ params }: { params: PageProps<"/ads/[id]">["params"] 
               <span>
                 <CalendarOutlined /> {timeAgo(ad.createdAt)}
               </span>
-              <ViewsCount />
-              <CommentsCount />
+              <ViewsCount adId={ad._id} initial={ad.views} />
             </div>
           </Card>
 
+          <Card title="Details">
+            <Descriptions column={1}>
+              <Descriptions.Item label="Category">
+                {ad.category.parent ? `${ad.category.parent.name} › ` : ""}
+                {ad.category.name}
+              </Descriptions.Item>
+              <Descriptions.Item label="Condition">
+                <Tag color={ad.condition === "new" ? "green" : "blue"}>{ad.condition.toUpperCase()}</Tag>
+              </Descriptions.Item>
+              {specifications(ad.category.slug, ad.attributes).map(({ key, label, text }) => (
+                <Descriptions.Item key={key} label={label}>
+                  <span className="[overflow-wrap:anywhere]">{text}</span>
+                </Descriptions.Item>
+              ))}
+            </Descriptions>
+            <h3 className="mb-2 mt-4 font-semibold">Description</h3>
+            <p className="whitespace-pre-line [overflow-wrap:anywhere] text-gray-700">{ad.description}</p>
+          </Card>
           <Card title="Seller">
-            <div className="flex items-center gap-3">
+            <Link href={`/users/${ad.seller._id}`} className="group flex items-center gap-3 text-inherit!">
               <UserAvatar size={56} name={ad.seller.name} src={ad.seller.avatar} />
               <div>
-                <p className="text-lg font-semibold">{ad.seller.name}</p>
+                <p className="text-lg font-semibold group-hover:underline">{ad.seller.name}</p>
                 <p className="text-sm text-gray-500">Member since {new Date(ad.seller.createdAt).getFullYear()}</p>
+                <p className="text-sm font-semibold text-brand-dark">View all ads →</p>
               </div>
-            </div>
+            </Link>
             {ad.seller.phone && (
               <a
                 href={`tel:${ad.seller.phone}`}
@@ -93,6 +128,8 @@ async function AdDetails({ params }: { params: PageProps<"/ads/[id]">["params"] 
           </Card>
         </div>
       </div>
-    </AdStatsProvider>
+    </>
   );
+
 }
+

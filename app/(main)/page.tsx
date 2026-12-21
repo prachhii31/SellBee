@@ -12,7 +12,7 @@ import { listCategories } from "@/features/categories/categories.service";
 import { Hero } from "@/features/home/components/hero";
 
 const viewAll = (
-  <Link href="/search" className="text-sm font-semibold text-brand-dark hover:underline">
+  <Link href="/search" className="border-b border-ink/40 pb-0.5 text-sm text-ink transition-colors hover:border-ink">
     View All →
   </Link>
 );
@@ -28,7 +28,7 @@ export default function HomePage() {
           <PopularSection />
         </Suspense>
 
-        <div className="mt-12" />
+        <div className="mt-12 border-t border-line pt-10" />
         <PageHeader as="h2" title="Trending Listings" extra={viewAll} />
         <Suspense fallback={<AdGridSkeleton />}>
           <LatestAds />

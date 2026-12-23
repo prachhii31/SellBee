@@ -8,7 +8,7 @@ import { LockOutlined, MailOutlined, ShoppingOutlined, ShopOutlined } from "@ant
 import { api } from "@/lib/api";
 import { useAction } from "@/hooks/use-action";
 import { safeNext } from "@/lib/utils";
-import type { LoginInput } from "../auth.schema";
+import { loginSchema, type LoginInput } from "../auth.schema";
 import type { PublicUser } from "../auth.types";
 import { useAuth } from "../hooks/use-auth";
 import { GoogleButton } from "./google-button";
@@ -24,6 +24,10 @@ export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { setUser } = useAuth();
+  const [form] = Form.useForm<LoginInput>();
+  const email = Form.useWatch("email", form);
+  const password = Form.useWatch("password", form);
+  const canSubmit = loginSchema.shape.email.safeParse(email).success && !!password?.trim();
   const returnTo = safeNext(searchParams.get("next"));
   const sellerPage = /^\/(my-ads|post)(?:[/?]|$)|^\/ads\/[^/]+\/edit(?:[/?]|$)/.test(returnTo);
   const [seller, setSeller] = useState(sellerPage);
@@ -40,7 +44,7 @@ export function LoginForm() {
   });
 
   return (
-    <Form<LoginInput> layout="vertical" size="large" onFinish={submit.run} requiredMark={false}>
+    <Form<LoginInput> form={form} layout="vertical" size="large" onFinish={submit.run} requiredMark>
       <div role="group" aria-label="Login mode" className="mb-7 grid grid-cols-2 gap-1 rounded-full bg-brand-light p-1">
         {[{ label: "Buyer Login", icon: ShoppingOutlined, selling: false },
           { label: "Seller Login", icon: ShopOutlined, selling: true }].map(({ label, icon: Icon, selling }) => (
@@ -61,13 +65,19 @@ export function LoginForm() {
         {seller ? "Manage your listings and chat with buyers." : "Save your favourites and chat with sellers."}
       </p>
       {googleError && <Alert className="mb-4" type="error" showIcon title={googleError} />}
-      <Form.Item name="email" rules={[{ required: true, type: "email", message: "Enter a valid email" }]}>
+      <Form.Item name="email" label="Email address" rules={[
+        { required: true, message: "Enter your email address" },
+        { validator: async (_, value) => {
+          if (value && !loginSchema.shape.email.safeParse(value).success) throw new Error("Enter a valid email address");
+        } },
+      ]}>
         <Input aria-label="Email" placeholder="Email address" prefix={<MailOutlined />} autoComplete="email" />
       </Form.Item>
-      <Form.Item name="password" rules={[{ required: true, message: "Enter your password" }]}>
+      <Form.Item name="password" label="Password" rules={[{ required: true, whitespace: true, message: "Enter your password" }]}>
         <Input.Password aria-label="Password" placeholder="Password" prefix={<LockOutlined />} autoComplete="current-password" />
       </Form.Item>
-      <Button type="primary" htmlType="submit" className="mx-auto! flex! min-[301px]:min-w-44! bg-brand-dark!" loading={submit.pending}>
+      <Button type="primary" htmlType="submit" disabled={!canSubmit || submit.pending}
+        className="mx-auto! flex! min-[301px]:min-w-44! enabled:bg-brand-dark! disabled:bg-slate-200! disabled:text-slate-500!" loading={submit.pending}>
         {seller ? "Log in as seller" : "Log in as buyer"}
       </Button>
       <Divider plain>or</Divider>

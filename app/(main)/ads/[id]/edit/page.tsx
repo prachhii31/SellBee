@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { Skeleton } from "antd";
 import { PageContainer } from "@/components/ui/page-container";
 import { AdForm } from "@/features/ads/components/ad-form";
-import { getAdById } from "@/features/ads/ads.service";
+import { getAdById, getListingAddress } from "@/features/ads/ads.service";
 import { getSessionUserId } from "@/lib/session";
 import { listCategories } from "@/features/categories/categories.service";
 
@@ -28,5 +28,6 @@ async function EditAd({ params }: { params: PageProps<"/ads/[id]/edit">["params"
   const [ad, categories] = await Promise.all([getAdById(id), listCategories()]);
   if (!ad || ad.seller._id !== userId) notFound();
 
-  return <AdForm ad={ad} categories={categories} />;
+  const privateAddress = await getListingAddress(id, userId);
+  return <AdForm ad={ad} categories={categories} privateAddress={privateAddress} />;
 }

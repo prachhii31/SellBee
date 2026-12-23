@@ -15,7 +15,7 @@ import { Wishlist } from "@/features/wishlist/wishlist.model";
 import { getSettings } from "@/features/settings/settings.service";
 import { Ad, type AdDoc } from "./ad.model";
 import { canRenew } from "./ads.utils";
-import type { AdFilters, CreateAdInput, UpdateAdInput } from "./ads.schema";
+import { createAdSchema, type AdFilters, type CreateAdInput, type UpdateAdInput } from "./ads.schema";
 import type { AdDTO, Paginated } from "./ads.types";
 
 /** Same populate config everywhere an ad is shown. */
@@ -235,6 +235,13 @@ async function freshExpiry() {
 async function checkImageLimit(images?: string[]) {
   const { maxAdImages } = await getSettings();
   if (images && images.length > maxAdImages) throw new HttpError(400, `You can add up to ${maxAdImages} photos`);
+}
+
+/** Only the signed-in seller can load the private fields for editing. */
+export async function getListingAddress(id: string, sellerId: string) {
+  await connectDB();
+  const listing = await Ad.findOne({ _id: id, seller: sellerId }).select("privateAddress").lean();
+  return createAdSchema.shape.privateAddress.parse(listing?.privateAddress);
 }
 
 export async function createAd(sellerId: string, input: CreateAdInput) {

@@ -1,9 +1,9 @@
-import { specifications } from "@/config/category-fields";
+import { ListingDetails } from "@/features/ads/components/listing-details";
 import Link from "next/link";
 import { ShareButton } from "@/components/ui/share-button";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Alert, Breadcrumb, Card, Descriptions, Skeleton, Tag } from "antd";
+import { Alert, Breadcrumb, Card, Skeleton, Tag } from "antd";
 import { CalendarOutlined, EnvironmentOutlined, PhoneOutlined } from "@/components/ui/icons";
 import { PageContainer } from "@/components/ui/page-container";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -61,11 +61,14 @@ async function AdDetails({ params }: { params: PageProps<"/ads/[id]">["params"] 
       )}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="min-w-0">
-          <AdGallery images={ad.images} title={ad.title} />
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
+          <div className="min-w-0"><AdGallery images={ad.images} title={ad.title} /></div>
+          <Card title="Details" className="order-2">
+            <ListingDetails ad={ad} />
+          </Card>
         </div>
-        <div className="flex min-w-0 flex-col gap-6">
-          <Card>
+        <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
+          <Card className="order-1">
             <div className="flex max-[300px]:flex-col items-start justify-between gap-2">
               <h1 className="text-4xl tracking-tight text-brand-dark">{formatPrice(ad.price)}{ad.category.slug.startsWith("jobs-") && <small className="text-sm"> / month</small>}</h1>
               <div className="flex items-center gap-2">
@@ -91,25 +94,7 @@ async function AdDetails({ params }: { params: PageProps<"/ads/[id]">["params"] 
             </div>
           </Card>
 
-          <Card title="Details">
-            <Descriptions column={1}>
-              <Descriptions.Item label="Category">
-                {ad.category.parent ? `${ad.category.parent.name} › ` : ""}
-                {ad.category.name}
-              </Descriptions.Item>
-              <Descriptions.Item label="Condition">
-                <Tag color={ad.condition === "new" ? "green" : "blue"}>{ad.condition.toUpperCase()}</Tag>
-              </Descriptions.Item>
-              {specifications(ad.category.slug, ad.attributes).map(({ key, label, text }) => (
-                <Descriptions.Item key={key} label={label}>
-                  <span className="[overflow-wrap:anywhere]">{text}</span>
-                </Descriptions.Item>
-              ))}
-            </Descriptions>
-            <h3 className="mb-2 mt-4 font-semibold">Description</h3>
-            <p className="whitespace-pre-line [overflow-wrap:anywhere] text-gray-700">{ad.description}</p>
-          </Card>
-          <Card id="seller" className="scroll-mt-56" title="Seller">
+          <Card id="seller" className="order-3 scroll-mt-56" title="Seller">
             <Link href={`/users/${ad.seller._id}`} className="group flex max-[300px]:flex-col items-center gap-3 text-inherit!">
               <UserAvatar size={56} name={ad.seller.name} src={ad.seller.avatar} />
               <div>
@@ -137,6 +122,11 @@ async function AdDetails({ params }: { params: PageProps<"/ads/[id]">["params"] 
               </div>
             )}
           </Card>
+          {viewerId && (
+            <Link href="/profile#addresses" className="order-4 rounded-2xl border border-line bg-white p-4 text-center font-semibold text-brand-dark hover:bg-brand-light">
+              <EnvironmentOutlined /> Manage my {isOwner ? "seller" : "buyer"} address
+            </Link>
+          )}
         </div>
       </div>
     </>

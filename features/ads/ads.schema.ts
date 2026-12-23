@@ -59,6 +59,14 @@ export const createAdSchema = z.object({
     .array(z.string().min(1))
     .min(1, "Add at least one photo")
     .max(MAX_AD_IMAGES_CEILING, `You can add up to ${MAX_AD_IMAGES_CEILING} photos`),
+  privateAddress: z.object({
+    houseNumber: z.string().trim().max(60).optional(),
+    street: z.string().trim().max(160).optional(),
+    locality: z.string().trim().max(100).optional(),
+    landmark: z.string().trim().max(100).optional(),
+    district: z.string().trim().max(100).optional(),
+    pin: z.string().trim().regex(/^(?:[1-9][0-9]{5})?$/, "Enter a valid six-digit PIN code").optional(),
+  }).nullable().optional(),
   location: z.object({
     city: z.string().trim().min(2, "City is required"),
     state: z.string().trim().min(2, "State is required"),

@@ -59,6 +59,11 @@
 }
 
 @layer components {
+  :is(.grid, .flex):has(> article > details[open]) > article {
+    height: auto;
+    align-self: start;
+  }
+
   .market-band {
     background:
       radial-gradient(circle at 50% 105%, transparent 45%, #ffffff18 45.2%, transparent 45.4%),

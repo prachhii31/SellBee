@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { App, AutoComplete, Button, Card, Checkbox, Form, Input, InputNumber, Radio, Select, Upload, type UploadFile } from "antd";
 import { AimOutlined, PlusOutlined } from "@ant-design/icons";
@@ -15,6 +15,7 @@ import type { CreateAdInput } from "../ads.schema";
 import type { AdDTO } from "../ads.types";
 import { categoryFields as getFields, fields, requiredField, unit, type Field } from "@/config/category-fields";
 import { suggestions } from "@/config/suggestions";
+import type { AddressBook } from "@/features/addresses/address.schema";
 
 type FormValues = Omit<CreateAdInput, "images">;
 
@@ -23,13 +24,18 @@ type Props = {
   initialCategory?: string;
   /** Pass an existing ad to switch the form into edit mode. */
   ad?: AdDTO;
+  privateAddress?: CreateAdInput["privateAddress"];
 };
 
 function imageUrl(file: UploadFile): string | undefined {
   return file.url ?? (file.response as { data?: { url: string } } | undefined)?.data?.url;
 }
 
-export function AdForm({ categories, ad, initialCategory }: Props) {
+function validPhoto(file: File) {
+  return ALLOWED_IMAGE_TYPES.includes(file.type) && file.size <= MAX_UPLOAD_BYTES;
+}
+
+export function AdForm({ categories, ad, initialCategory, privateAddress }: Props) {
   const router = useRouter();
   const { message } = App.useApp();
   const [fileList, setFileList] = useState<UploadFile[]>(
@@ -38,7 +44,23 @@ export function AdForm({ categories, ad, initialCategory }: Props) {
   // Photo limit comes from site settings (falls back to the default while loading).
   const { data: site } = useFetch<PublicSettings>("/api/settings");
   const maxImages = site?.maxAdImages ?? MAX_AD_IMAGES;
+  const remaining = Math.max(0, maxImages - fileList.length);
   const [form] = Form.useForm<FormValues>();
+  const fillAddress = useAction(async () => {
+    const { seller } = await api.get<AddressBook>("/api/account/addresses");
+    if (!seller) {
+      message.info("Add a seller address in My Profile first.");
+      return;
+    }
+    // The profile stores the building and street together. Keep that line intact.
+    form.setFieldsValue({
+      location: { state: seller.state, city: seller.city },
+      privateAddress: {
+        houseNumber: "", street: seller.street, locality: seller.locality,
+        district: seller.district ?? "", landmark: seller.landmark ?? "", pin: seller.pin,
+      },
+    });
+  });
   const selectedState = Form.useWatch(["location", "state"], form);
   // Watch selected category
   const selectedCategory = Form.useWatch("category", form);
@@ -138,6 +160,10 @@ export function AdForm({ categories, ad, initialCategory }: Props) {
       message.warning("Please wait for photos to finish uploading");
       return;
     }
+    if (fileList.some(f => f.status === "error" || !imageUrl(f))) {
+      message.error("Remove or re-upload failed photos before saving.");
+      return;
+    }
     const images = fileList.filter((f) => f.status === "done").map(imageUrl).filter(Boolean) as string[];
     if (images.length === 0) {
       message.error("Add at least one photo");
@@ -148,9 +174,14 @@ export function AdForm({ categories, ad, initialCategory }: Props) {
     const attributes = Object.fromEntries(
       Object.entries(values.attributes ?? {}).filter(([key]) => categoryFields.includes(key as Field)),
     );
-    await save.run({ ...values, images, attributes });
+    const address = values.privateAddress;
+    await save.run({
+      ...values, images, attributes,
+      privateAddress: address && Object.values(address).some(value => value?.trim()) ? address : null,
+    });
   };
 
+  const batches = useRef(new WeakMap<File[], Set<File>>());
   return (
     <Card title={ad ? "Edit your ad" : "Post your ad"}>
       <Form<FormValues>
@@ -167,6 +198,7 @@ export function AdForm({ categories, ad, initialCategory }: Props) {
               category: ad.category._id,
               condition: ad.condition,
               location: ad.location,
+              privateAddress,
               attributes: ad.attributes,
             }
             : { condition: "used", category: initialCategory }
@@ -256,7 +288,7 @@ export function AdForm({ categories, ad, initialCategory }: Props) {
           </Form.Item>
         </div>
 
-        <div className="mb-2 flex items-center justify-between">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <span className="text-sm font-medium">Location</span>
           <Button size="small" icon={<AimOutlined />} loading={locating} onClick={detectLocation}>
             Use my location
@@ -288,36 +320,76 @@ export function AdForm({ categories, ad, initialCategory }: Props) {
           </Form.Item>
         </div>
 
-        <Form.Item label={`Photos (up to ${maxImages})`} required>
+        <fieldset className="mb-6 min-w-0 rounded-3xl border border-blue-100 bg-blue-50/60 p-4">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-lg font-semibold text-blue-950">Pickup address (optional)</h3>
+            <Button htmlType="button" size="small" loading={fillAddress.pending} onClick={() => fillAddress.run()}>
+              Use saved seller address
+            </Button>
+          </div>
+          <p className="mb-4 text-sm text-muted">Only you can see these details. Buyers see the city and state above.</p>
+          <div className="grid gap-x-4 sm:grid-cols-2">
+            <Form.Item name={["privateAddress", "houseNumber"]} label="House / flat number">
+              <Input placeholder="e.g. 12B" maxLength={60} />
+            </Form.Item>
+            <Form.Item name={["privateAddress", "street"]} label="Street name / building">
+              <Input placeholder="Street, road or building" autoComplete="address-line1" maxLength={160} />
+            </Form.Item>
+            <Form.Item name={["privateAddress", "locality"]} label="Area / locality / village">
+              <Input placeholder="Enter locality" autoComplete="address-line2" maxLength={100} />
+            </Form.Item>
+            <Form.Item name={["privateAddress", "landmark"]} label="Nearby landmark">
+              <Input placeholder="e.g. Near the post office" maxLength={100} />
+            </Form.Item>
+            <Form.Item name={["privateAddress", "district"]} label="District">
+              <Input placeholder="Enter district" maxLength={100} />
+            </Form.Item>
+            <Form.Item name={["privateAddress", "pin"]} label="PIN code"
+              rules={[{ pattern: /^[1-9][0-9]{5}$/, message: "Enter a valid six-digit PIN code" }]}>
+              <Input placeholder="6-digit PIN" inputMode="numeric" autoComplete="postal-code" maxLength={6} />
+            </Form.Item>
+          </div>
+        </fieldset>
+
+        <Form.Item label={`Photos (${fileList.length}/${maxImages})`} required
+          extra={remaining ? "Select multiple photos at once or drag them here. Up to 5 MB each. The first photo is the cover." : "Remove a photo to add another."}>
           <Upload
+            multiple
+            maxCount={maxImages}
             action="/api/upload"
             name="file"
             listType="picture-card"
             accept={ALLOWED_IMAGE_TYPES.join(",")}
             fileList={fileList}
             onChange={({ fileList: next }) => setFileList(next.map((f) => ({ ...f, url: imageUrl(f) })))}
-            beforeUpload={(file) => {
-              if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-                message.error("Only JPG, PNG, WEBP or GIF images are allowed");
-                return Upload.LIST_IGNORE;
+            beforeUpload={(file, batch) => {
+              // Check the whole selection before any excess files reach storage.
+              let accepted = batches.current.get(batch);
+              if (!accepted) {
+                const valid = [...new Set(batch.filter(validPhoto))];
+                accepted = new Set(valid.slice(0, remaining));
+                batches.current.set(batch, accepted);
+                if (valid.length !== batch.length) {
+                  message.warning("Skipped invalid or repeated photos. Choose JPG, PNG, WEBP or GIF files up to 5 MB each.");
+                }
+                if (valid.length > remaining) {
+                  message.warning(`Limit: ${maxImages} photos. Skipped ${valid.length - remaining} extra.`);
+                }
               }
-              if (file.size > MAX_UPLOAD_BYTES) {
-                message.error("Image must be smaller than 5 MB");
-                return Upload.LIST_IGNORE;
-              }
-              return true;
+              return accepted.delete(file) ? true : Upload.LIST_IGNORE;
             }}
           >
             {fileList.length < maxImages && (
               <div>
                 <PlusOutlined />
-                <div className="mt-2">Upload</div>
+                <div className="mt-2">Add photos</div>
               </div>
             )}
           </Upload>
         </Form.Item>
 
-        <Button type="primary" htmlType="submit" size="large" loading={save.pending} block>
+        <Button type="primary" htmlType="submit" size="large" loading={save.pending}
+          disabled={fileList.some(file => file.status === "uploading")} block>
           {ad ? "Save changes" : "Post now"}
         </Button>
       </Form>

@@ -5,10 +5,11 @@ import { useState } from "react";
 import { specifications } from "@/config/category-fields";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpOutlined, CrownFilled, EnvironmentOutlined, LeftOutlined, RightOutlined, MessageOutlined, PhoneOutlined } from "@ant-design/icons";
+import { ArrowUpOutlined, DownOutlined, CrownFilled, EnvironmentOutlined, LeftOutlined, RightOutlined, MessageOutlined, PhoneOutlined } from "@ant-design/icons";
 import { formatPrice } from "@/lib/utils";
 import { WishlistButton } from "@/features/wishlist/components/wishlist-button";
 import type { AdDTO } from "../ads.types";
+import { ListingDetails } from "./listing-details";
 import { isExpired } from "../ads.utils";
 
 /** Posted in the last 24 hours. */
@@ -112,9 +113,17 @@ export function AdCard({ ad, recent = false }: { ad: AdDTO; recent?: boolean }) 
           )}
         </div>
       )}
-      <Link href={details} aria-label={`View details for ${ad.title}`}
+      <details className="group/details relative z-10 border-t border-line">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-2 py-3 font-semibold text-brand-dark [&::-webkit-details-marker]:hidden">
+          Details <DownOutlined className="text-xs group-open/details:rotate-180" />
+        </summary>
+        <div className="px-2 pb-4">
+          <ListingDetails ad={ad} />
+        </div>
+      </details>
+      <Link href={details} aria-label={`Open listing for ${ad.title}`}
         className="flex items-center justify-center gap-2 border-t border-line pt-3 pb-1 text-sm font-semibold text-brand-dark after:absolute after:inset-0 after:rounded-[32px] hover:underline">
-        View details <ArrowUpOutlined rotate={45} />
+        Open listing <ArrowUpOutlined rotate={45} />
       </Link>
       <div className="absolute top-6 right-6 max-[250px]:top-3 max-[250px]:right-3 z-10 rounded-full bg-white shadow-sm">
         <WishlistButton adId={ad._id} size="large" />

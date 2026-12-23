@@ -67,6 +67,13 @@ const adSchema = new Schema(
       mileage: Number,
     },
 
+    privateAddress: {
+      type: new Schema({
+        houseNumber: String, street: String, locality: String,
+        landmark: String, district: String, pin: String,
+      }, { _id: false }),
+      select: false,
+    },
     location: {
       city: { type: String, required: true, trim: true },
       state: { type: String, required: true, trim: true },

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useDismissOnPageScroll } from "@/hooks/use-dismiss-on-page-scroll";
 import { useInstall } from "./app-install";
 import { Dropdown } from "antd";
 import {
@@ -34,16 +35,18 @@ export function AccountMenu({ user }: { user: PublicUser }) {
   const [hindi, setHindi] = useState(false);
   const key = "beezo-menu-" + user.id;
 
+  useDismissOnPageScroll(open, setOpen);
+
   const row = "flex w-full cursor-pointer items-center gap-3.5 px-4 py-2.5 text-left text-base leading-tight font-normal text-black! hover:bg-brand-light focus-visible:bg-brand-light";
   const elite = " bg-linear-to-r from-[#dbe8fb] to-white to-60%";
   const item = ([Icon, href, en, hi]: (typeof links)[number]) => (
-    <Link key={href} href={href} onClick={() => setOpen(false)} className={row + (Icon === CrownOutlined ? elite : "")}>
+    <Link key={href} prefetch={false} href={href} onClick={() => setOpen(false)} className={row + (Icon === CrownOutlined ? elite : "")}>
       <Icon />{hindi ? hi : en}
       {href.endsWith("seller") && <span className="ml-auto shrink-0 rounded bg-red-700 px-3 py-0.5 text-xs font-bold text-white">New</span>}
     </Link>
   );
   return (
-    <Dropdown trigger={["click"]} placement="bottomRight" open={open}
+    <Dropdown destroyOnHidden trigger={["click"]} placement="bottomRight" open={open}
       onOpenChange={(value) => {
         if (value) setHindi(localStorage.getItem(key) === "hi");
         setOpen(value);
@@ -56,7 +59,7 @@ export function AccountMenu({ user }: { user: PublicUser }) {
             <strong className="min-w-0 truncate text-lg">{user.name}</strong>
           </div>
           <div className="px-4 pb-3">
-            <Link href="/profile" onClick={() => setOpen(false)}
+            <Link prefetch={false} href="/profile" onClick={() => setOpen(false)}
               className="block rounded-full bg-brand-dark py-2 text-center text-base font-bold text-white! hover:bg-blue-900">
               {hindi ? "प्रोफ़ाइल देखें और बदलें" : "View and edit profile"}
             </Link>

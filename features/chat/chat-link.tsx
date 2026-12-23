@@ -6,6 +6,16 @@ import { Badge } from "antd";
 import { MessageOutlined } from "@ant-design/icons";
 import { api } from "@/lib/api";
 
+function unreadCount(value: unknown): number {
+  const valid = (n: unknown): n is number =>
+    typeof n === "number" && Number.isSafeInteger(n) && n >= 0;
+  if (valid(value)) return value;
+  // Some responses contain inbox summaries instead of the total.
+  if (!Array.isArray(value)) return 0;
+  return value.reduce<number>((total, row) =>
+    valid(row?.unread) ? total + row.unread : total, 0);
+}
+
 export function ChatLink({ signedIn }: { signedIn: boolean }) {
   const [count, setCount] = useState(0);
 
@@ -15,8 +25,8 @@ export function ChatLink({ signedIn }: { signedIn: boolean }) {
     function refresh() {
       if (document.hidden) return;
       const current = ++version;
-      api.get<number>("/api/chat?unread=1")
-        .then(value => { if (current === version) setCount(value); })
+      api.get<unknown>("/api/chat?unread=1")
+        .then(value => { if (current === version) setCount(unreadCount(value)); })
         .catch(() => {});
     }
     refresh();

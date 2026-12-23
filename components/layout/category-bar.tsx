@@ -65,7 +65,8 @@ function toColumns(categories: CategoryDTO[], count: number) {
 
 /** Second header row: "All categories" mega menu, quick category chips and today's date. */
 export function CategoryBar({ inline = false }: { inline?: boolean } = {}) {
-  const { data: categories = [] } = useFetch<CategoryDTO[]>("/api/categories");
+  const [requested, setRequested] = useState(!inline);
+  const { data: categories = [], loading, error } = useFetch<CategoryDTO[]>(requested ? "/api/categories" : null);
   const pathname = usePathname();
   // The page the menu was opened on. Going to another page (including Back) closes it.
   const [openedOn, setOpenedOn] = useState<string | null>(null);
@@ -110,7 +111,10 @@ export function CategoryBar({ inline = false }: { inline?: boolean } = {}) {
           ref={triggerRef}
           aria-expanded={open}
           aria-controls="all-categories"
-          onClick={() => setOpenedOn(open ? null : pathname)}
+          onClick={() => {
+            setRequested(true);
+            setOpenedOn(open ? null : pathname);
+          }}
           className={inline ? "flex cursor-pointer items-center gap-2" : "flex shrink-0 cursor-pointer items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-base font-bold text-white uppercase transition-colors hover:bg-brand-hover"}
         >
           {inline ? "Categories" : <><MenuOutlined /> All categories</>}
@@ -139,6 +143,8 @@ export function CategoryBar({ inline = false }: { inline?: boolean } = {}) {
         <div id="all-categories" className="absolute inset-x-0 top-full z-40">
           <div className="mx-auto max-w-7xl px-4">
             <div ref={panelRef} className="max-h-[calc(100vh-9rem)] overflow-y-auto rounded-b-[28px] border border-t-0 border-line bg-surface px-6 py-8 shadow-[0_24px_48px_-24px_rgba(0,0,0,.25)] sm:px-10">
+              {loading && <p role="status">Loading categories...</p>}
+              {error && <Link href="/search">Browse all listings</Link>}
               <div className="grid grid-cols-1 gap-x-12 sm:grid-cols-2 lg:grid-cols-4">
                 {toColumns(categories, 4).map((column, i) => (
                   <div key={i}>

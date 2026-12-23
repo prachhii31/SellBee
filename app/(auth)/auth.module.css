@@ -69,3 +69,32 @@
     padding: 64px clamp(32px, 5vw, 64px) 44px;
   }
 }
+
+@media (max-width: 300px) {
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 18px;
+    overflow-wrap: anywhere;
+  }
+  .welcome { padding: 10px 0; border-radius: 0; }
+  .welcome > div:first-child { padding: 6px; max-width: 95%; }
+  .welcome img { max-width: 100%; height: auto !important; }
+  .panel { padding: 16px 7px; }
+  .panel h1 { font-size: 21px; }
+  .panel [role="group"] { grid-template-columns: 1fr; border-radius: 18px; }
+  .panel :global(.ant-btn) {
+    min-width: 0 !important;
+    width: 100%;
+    height: auto;
+    min-height: 40px;
+    padding: 6px;
+    white-space: normal;
+    font-size: 13px;
+  }
+  .panel :global(.ant-input-affix-wrapper) { padding: 8px 6px; gap: 2px; }
+  .panel input { font-size: 14px; }
+  .panel :global(.ant-divider-inner-text) { min-width: 2rem; overflow-wrap: normal; white-space: normal; text-align: center; padding-inline: 4px; }
+  .panel :global(.ant-divider) { font-size: 12px; }
+  .panel :global(.ant-btn) span { min-width: 0; }
+  .panel :global(.ant-input-prefix) { display: none; }
+}

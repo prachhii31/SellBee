@@ -66,7 +66,7 @@ async function AdDetails({ params }: { params: PageProps<"/ads/[id]">["params"] 
         </div>
         <div className="flex min-w-0 flex-col gap-6">
           <Card>
-            <div className="flex items-start justify-between gap-2">
+            <div className="flex max-[300px]:flex-col items-start justify-between gap-2">
               <h1 className="text-4xl tracking-tight text-brand-dark">{formatPrice(ad.price)}{ad.category.slug.startsWith("jobs-") && <small className="text-sm"> / month</small>}</h1>
               <div className="flex items-center gap-2">
                <ShareButton
@@ -110,7 +110,7 @@ async function AdDetails({ params }: { params: PageProps<"/ads/[id]">["params"] 
             <p className="whitespace-pre-line [overflow-wrap:anywhere] text-gray-700">{ad.description}</p>
           </Card>
           <Card id="seller" className="scroll-mt-56" title="Seller">
-            <Link href={`/users/${ad.seller._id}`} className="group flex items-center gap-3 text-inherit!">
+            <Link href={`/users/${ad.seller._id}`} className="group flex max-[300px]:flex-col items-center gap-3 text-inherit!">
               <UserAvatar size={56} name={ad.seller.name} src={ad.seller.avatar} />
               <div>
                 <p className="text-lg font-semibold group-hover:underline">{ad.seller.name}</p>
@@ -129,7 +129,7 @@ async function AdDetails({ params }: { params: PageProps<"/ads/[id]">["params"] 
             {isOwner && <Link href={"/chat?listing=" + ad._id} className="mt-4 block rounded-full bg-brand-dark p-3 text-center text-white!">Buyer chats</Link>}
             {!isOwner && ad.status === "active" && !expired && (
               <div className="mt-4 space-y-3">
-                <div className="grid grid-cols-2 gap-2 text-center text-sm font-semibold">
+                <div className="grid grid-cols-2 max-[300px]:grid-cols-1 gap-2 text-center text-sm font-semibold">
                   <Link href={"/chat?ad=" + ad._id} className="rounded-full bg-brand-dark px-2 py-3 text-white! hover:bg-blue-900">Chat with seller</Link>
                   <Link href={"/chat?ad=" + ad._id + "&offer=1"} className="rounded-full border border-brand-dark px-2 py-3 text-brand-dark hover:bg-brand-light">Make offer</Link>
                 </div>

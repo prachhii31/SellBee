@@ -1,5 +1,7 @@
 "use client";
 
+import { useDismissOnPageScroll } from "@/hooks/use-dismiss-on-page-scroll";
+
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -37,6 +39,7 @@ export function NotificationBell() {
   const router = useRouter();
   const [data, setData] = useState<NotificationList | null>(null);
   const [open, setOpen] = useState(false);
+  useDismissOnPageScroll(open, setOpen);
 
   const load = useCallback(() => {
     api.get<NotificationList>("/api/notifications").then(setData).catch(() => {});
@@ -96,7 +99,7 @@ export function NotificationBell() {
       ) : data.items.length === 0 ? (
         <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No notifications yet" />
       ) : (
-        <ul className="-mx-3 max-h-96 overflow-y-auto">
+        <ul className="-mx-3 max-h-[min(24rem,60dvh)] overflow-y-auto overscroll-contain">
           {data.items.map((n) => (
             <li key={n._id}>
               <button
@@ -128,6 +131,7 @@ export function NotificationBell() {
 
   return (
     <Popover
+      destroyOnHidden
       content={content}
       trigger="click"
       placement="bottomRight"
@@ -137,7 +141,7 @@ export function NotificationBell() {
         if (next) load(); // refresh when opened
       }}
     >
-      <button type="button" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`} className="hidden cursor-pointer sm:block">
+      <button type="button" aria-expanded={open} aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`} className="hidden cursor-pointer sm:block">
         <Badge count={unread} size="small" overflowCount={9}>
           <BellOutlined className="text-xl" />
         </Badge>

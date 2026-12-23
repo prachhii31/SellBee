@@ -37,7 +37,7 @@ export function Header() {
 
   return (
     <>
-      {home && banner && <div className="bg-[#092452] text-white">
+      {home && banner && <div className="max-[300px]:hidden bg-[#092452] text-white">
         <div className="mx-auto flex min-h-12 w-[92%] max-w-[1640px] items-center gap-3 text-sm md:w-[86%] md:text-base">
           <GlobalOutlined className="text-blue-200" />
           <strong>SellBee Marketplace</strong>
@@ -46,10 +46,10 @@ export function Header() {
           <button aria-label="Dismiss banner" className="cursor-pointer p-2" onClick={() => setBanner(false)}><CloseOutlined /></button>
         </div>
       </div>}
-      <header className="sticky top-0 z-50 bg-white/95 shadow-[0_8px_28px_#09245220] backdrop-blur">
-        <div className="mx-auto flex min-h-17 max-w-[1940px] flex-wrap items-center justify-between gap-3 px-4 py-2 text-brand-dark lg:min-h-[84px] lg:px-5 xl:px-8">
+      <header className="sticky top-0 z-50 max-[300px]:relative bg-white shadow-[0_4px_14px_#09245214]">
+        <div className="mx-auto flex min-h-17 max-w-[1940px] max-[300px]:flex-col max-[300px]:gap-2 max-[300px]:px-1 flex-wrap items-center justify-between gap-3 px-4 py-2 text-brand-dark lg:min-h-[84px] lg:px-5 xl:px-8">
           <div className="max-[365px]:[&_img]:h-7!"><BeezoLogo /></div>
-          <nav className="order-last [&_a]:text-brand-dark! flex w-full items-center justify-between gap-3 whitespace-nowrap text-sm font-semibold lg:order-none lg:w-auto lg:text-[16px] xl:gap-8 2xl:gap-11">
+          <nav className="order-last max-[250px]:flex-col max-[250px]:gap-1 max-[300px]:whitespace-normal [&_a]:text-brand-dark! flex w-full items-center justify-between gap-3 whitespace-nowrap text-sm font-semibold lg:order-none lg:w-auto lg:text-[16px] xl:gap-8 2xl:gap-11">
             <Link href="/search">Products</Link>
             <CategoryBar inline />
             <Link className="hidden sm:block" href="/search?sort=newest">New arrivals</Link>
@@ -57,7 +57,7 @@ export function Header() {
             <Link className="hidden items-center gap-2 2xl:flex" href="/search?sort=price_asc"><TagsOutlined /> Deals</Link>
             <Link href="/post">Post an ad</Link>
           </nav>
-          <div className="flex items-center gap-2 text-xl sm:gap-4 xl:gap-6 [&_a]:text-brand-dark [&_.anticon]:text-[20px]">
+          <div className="flex items-center gap-2 text-xl max-[200px]:flex-wrap max-[200px]:justify-center max-[200px]:gap-1 sm:gap-4 xl:gap-6 [&_a]:text-brand-dark [&_.anticon]:text-[20px]">
             <Link aria-label="Search" href="/search"><SearchOutlined /></Link>
             <div className="hidden w-38 rounded-full border border-line bg-white px-1 py-1 shadow-xs sm:block"><CityPicker /></div>
             <NotificationBell />
@@ -70,14 +70,14 @@ export function Header() {
         </div>
       </header>
       {!home && path !== "/chat" && (
-        <div className="market-band px-3 py-5 md:py-7">
-          <form className="mx-auto flex max-w-3xl items-center rounded-full bg-white p-1.5 shadow-lg" onSubmit={e => { e.preventDefault(); search(); }}>
+        <div className="market-band max-[300px]:px-1 px-3 py-5 md:py-7">
+          <form className="mx-auto flex max-w-3xl max-[300px]:flex-col max-[300px]:rounded-2xl max-[300px]:gap-1 max-[300px]:[&>*]:w-full! max-[300px]:[&>*]:border-0 items-center rounded-full bg-white p-1.5 shadow-lg" onSubmit={e => { e.preventDefault(); search(); }}>
             <div className="w-28 shrink-0 border-r border-line sm:hidden"><CityPicker /></div>
             <div className="flex min-w-0 flex-1 sm:px-4 [&_.ant-select]:text-[16px]">
               <ListingSearch value={query} onChange={setQuery} city={city} placeholder="Search listings..." />
             </div>
             <Button type="primary" shape="round" size="large" htmlType="submit" aria-label="Search listings" icon={<SearchOutlined />} className="bg-brand-dark!">
-              <span className="hidden sm:inline">Search</span>
+              <span className="hidden max-[300px]:inline sm:inline">Search</span>
             </Button>
           </form>
         </div>

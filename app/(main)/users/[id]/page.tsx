@@ -35,7 +35,7 @@ async function SellerDetails({ params }: { params: PageProps<"/users/[id]">["par
   return (
     <>
       <Card className="mb-8">
-        <div className="flex items-center gap-4">
+        <div className="flex max-[300px]:flex-col items-center gap-4">
           <UserAvatar size={80} name={seller.name} src={seller.avatar} />
           <div>
             <h1 className="market-title">{seller.name}</h1>

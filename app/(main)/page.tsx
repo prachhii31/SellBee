@@ -22,13 +22,13 @@ export default async function HomePage() {
           <LatestAds />
         </Suspense>
         <Suspense fallback={null}><RecentlyViewed /></Suspense>
-        <section className="mt-12 flex flex-wrap items-center justify-between gap-6 rounded-3xl bg-linear-to-r from-blue-950 to-blue-800 p-8 text-white md:p-12">
+        <section className="mt-12 flex flex-wrap items-center justify-between gap-6 rounded-3xl bg-linear-to-r from-blue-950 to-blue-800 p-8 max-[300px]:p-3 text-white md:p-12">
           <div>
             <p className="mb-3 text-xs font-semibold tracking-[.16em] text-blue-200 uppercase">Sell on SellBee</p>
             <h2 className="text-3xl">Give your things a second life.</h2>
             <p className="mt-2 text-blue-50">Add photos, set your price and reach buyers nearby.</p>
           </div>
-          <Link href="/post" className="rounded-full bg-white px-6 py-3 font-semibold text-brand-dark hover:bg-brand-light">Post an ad &rarr;</Link>
+          <Link href="/post" className="rounded-full bg-white px-6 max-[300px]:px-2 py-3 font-semibold text-brand-dark hover:bg-brand-light">Post an ad &rarr;</Link>
         </section>
       </div>
     </div>

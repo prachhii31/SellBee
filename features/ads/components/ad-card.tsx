@@ -45,8 +45,8 @@ export function AdCard({ ad, recent = false }: { ad: AdDTO; recent?: boolean }) 
   return (
     <article className="group relative flex h-full min-w-0 flex-col rounded-[32px] border border-line bg-white p-3 shadow-sm transition duration-300 hover:shadow-lg motion-safe:hover:-translate-y-1">
       <div className="flex flex-1 flex-col">
-        <div className={recent ? "relative h-32" : "relative aspect-[7/5]"}>
-          <div className="absolute inset-0 overflow-hidden rounded-[22px] bg-tile">
+        <div className={recent ? "relative h-32 max-[250px]:h-auto" : "relative aspect-[7/5] max-[250px]:aspect-auto max-[250px]:flex max-[250px]:flex-col"}>
+          <div className="absolute inset-0 overflow-hidden rounded-[22px] max-[250px]:relative max-[250px]:aspect-[3/4] bg-tile">
             {ad.images[0] ? (
               <Image src={ad.images[current]} alt={ad.title} fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 420px"
@@ -67,7 +67,7 @@ export function AdCard({ ad, recent = false }: { ad: AdDTO; recent?: boolean }) 
               </>
             )}
           </div>
-          <div className="pointer-events-none absolute top-3 left-3 flex flex-col items-start gap-1 text-xs font-bold">
+          <div className="pointer-events-none absolute top-3 left-3 max-[250px]:static max-[250px]:mt-2 max-[250px]:flex-wrap max-[250px]:flex-row max-[250px]:[&>span]:px-1 flex flex-col items-start gap-1 text-xs font-bold">
             {badge && (
               <span className={`rounded-full px-3 py-1.5 shadow-sm ${
                 featured ? "bg-yellow-300 text-black" : live ? "bg-brand-dark text-white" : "bg-ink text-white"
@@ -80,11 +80,11 @@ export function AdCard({ ad, recent = false }: { ad: AdDTO; recent?: boolean }) 
             )}
           </div>
         </div>
-        <div className="flex flex-1 flex-col gap-2 px-2 pt-4 pb-5">
+        <div className="flex flex-1 flex-col gap-2 px-2 max-[250px]:px-0 pt-4 pb-5">
           <h3 className="line-clamp-2 text-[clamp(1rem,1.1vw,1.25rem)] leading-snug font-semibold wrap-anywhere text-ink group-hover:text-brand-dark">
             {ad.title}
           </h3>
-          <p className="text-[22px] font-bold tracking-tight text-blue-950">
+          <p className="text-[22px] max-[250px]:text-[clamp(13px,9vw,18px)] font-bold tracking-tight text-blue-950">
             {formatPrice(ad.price)}
             {ad.category?.slug.startsWith("jobs-") && <span className="text-sm font-normal text-muted"> / month</span>}
           </p>
@@ -93,17 +93,17 @@ export function AdCard({ ad, recent = false }: { ad: AdDTO; recent?: boolean }) 
               <span key={i} className="truncate rounded-full bg-brand-light px-2.5 py-1">{text}</span>
             ))}
           </div>
-          <div className="mt-auto flex items-center gap-1 pt-1 text-xs text-muted">
+          <div className="mt-auto flex max-[250px]:flex-wrap items-center gap-1 pt-1 text-xs text-muted">
             <EnvironmentOutlined />
-            <span className="truncate">{[ad.location.city, ad.location.state].filter(Boolean).join(", ")}</span>
+            <span className="truncate max-[250px]:whitespace-normal">{[ad.location.city, ad.location.state].filter(Boolean).join(", ")}</span>
             <time dateTime={ad.createdAt} suppressHydrationWarning className="ml-auto shrink-0 pl-1">{date}</time>
           </div>
         </div>
       </div>
       {live && (
-        <div className="relative z-10 mx-1 mb-3 flex items-center gap-2">
-          <Link href={chat} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-brand-dark px-2 text-center text-sm font-semibold text-white! shadow-sm transition hover:bg-blue-900">
-            <MessageOutlined /> {owner ? "Buyer chats" : "Chat with seller"}
+        <div className="relative z-10 mx-1 mb-3 flex max-[250px]:flex-col items-center gap-2">
+          <Link href={chat} aria-label={owner ? "Buyer chats" : "Chat with seller"} className="flex max-[250px]:w-full min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-brand-dark px-2 text-center text-sm font-semibold text-white! shadow-sm transition hover:bg-blue-900">
+            <MessageOutlined /> <span className="max-[250px]:hidden">{owner ? "Buyer chats" : "Chat with seller"}</span><span className="hidden max-[250px]:inline">Chat</span>
           </Link>
           {!owner && phone && (
             <a href={`tel:${phone}`} aria-label="Call seller" className="grid size-12 shrink-0 place-items-center rounded-full border border-line text-lg text-brand-dark hover:bg-brand-light">
@@ -116,7 +116,7 @@ export function AdCard({ ad, recent = false }: { ad: AdDTO; recent?: boolean }) 
         className="flex items-center justify-center gap-2 border-t border-line pt-3 pb-1 text-sm font-semibold text-brand-dark after:absolute after:inset-0 after:rounded-[32px] hover:underline">
         View details <ArrowUpOutlined rotate={45} />
       </Link>
-      <div className="absolute top-6 right-6 z-10 rounded-full bg-white shadow-sm">
+      <div className="absolute top-6 right-6 max-[250px]:top-3 max-[250px]:right-3 z-10 rounded-full bg-white shadow-sm">
         <WishlistButton adId={ad._id} size="large" />
       </div>
     </article>

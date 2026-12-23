@@ -223,7 +223,7 @@ export function SearchControls() {
           {name.replace(/([A-Z])/g, " $1").toLowerCase()} · {value} ×
         </button>
       ))}
-      <Select aria-label="Sort results" className="ml-auto min-w-40" value={search.get("sort") || "newest"}
+      <Select aria-label="Sort results" className="ml-auto w-full min-w-0 min-[251px]:w-40" value={search.get("sort") || "newest"}
         options={SORT_OPTIONS.map(o => ({ ...o }))} onChange={value => {
           const params = new URLSearchParams(search);
           params.set("sort", value);

@@ -106,3 +106,34 @@
     font-weight: 600;
   }
 }
+
+@media (max-width: 300px) {
+  .marketplace-layout {
+    overflow-wrap: anywhere;
+  }
+
+  .marketplace-layout .market-title { font-size: 1.35rem; }
+  .marketplace-layout .ant-card .ant-card-body,
+  .marketplace-layout .market-panel { padding: 10px; }
+  .marketplace-layout .ant-btn {
+    max-width: 100%;
+    height: auto;
+    min-height: 36px;
+    white-space: normal;
+    padding-inline: 6px;
+  }
+  .marketplace-layout :is(.ant-select, .ant-input-number) { max-width: 100%; }
+  .marketplace-layout #all-categories > div { padding-inline: 4px; }
+  .marketplace-layout #all-categories > div > div { padding: 10px; }
+  .marketplace-layout #all-categories section a { flex-wrap: wrap; }
+  .marketplace-layout #get-app > div { padding-inline: 6px; }
+  .marketplace-layout #get-app button { max-width: 100%; padding-inline: 6px; }
+  .marketplace-layout article { min-width: 0; padding: 8px; border-radius: 18px; }
+  .marketplace-layout article a { max-width: 100%; }
+  .marketplace-layout .ant-tag { white-space: normal; max-width: 100%; overflow-wrap: anywhere; }
+  .marketplace-layout .ant-select { min-width: 0; }
+  .marketplace-layout .ant-select-dropdown { max-width: 94vw; }
+  .marketplace-layout article [aria-label$="photo"] { top: 60%; }
+  .marketplace-layout article [aria-label="Previous photo"] { left: 1px; }
+  .marketplace-layout article [aria-label="Next photo"] { right: 1px; }
+}

@@ -14,7 +14,7 @@ export function PostCategoryPicker({ categories }: { categories: CategoryDTO[] }
       <h1 className="market-title">Post your ad</h1>
       <h2 className="mt-3 mb-6 text-lg font-medium text-muted">Choose a category</h2>
       {!categories.length && <p className="market-panel p-5">No categories available yet.</p>}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-5">
+      <div className="grid grid-cols-2 max-[300px]:grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-5">
         {categories.map(category => (
           <button key={category._id} type="button" aria-haspopup="dialog"
             onClick={() => setActive(category)}
@@ -22,7 +22,7 @@ export function PostCategoryPicker({ categories }: { categories: CategoryDTO[] }
             <CategoryThumb slug={category.slug} icon={category.icon} size={480}
               className="absolute inset-0 size-full transition-transform duration-500 motion-safe:group-hover:scale-105"
               iconClassName="text-4xl text-brand-dark" />
-            <span className="absolute inset-x-2 bottom-2 rounded-2xl border border-blue-200 bg-blue-50/95 px-1 py-2.5 text-base font-bold tracking-tight text-blue-950 backdrop-blur-sm group-hover:bg-white sm:inset-x-3 sm:bottom-3 sm:text-lg">
+            <span className="absolute inset-x-2 bottom-2 rounded-2xl border border-blue-200 bg-blue-50 px-1 py-2.5 text-base font-bold tracking-tight text-blue-950 group-hover:bg-white sm:inset-x-3 sm:bottom-3 sm:text-lg">
               {category.name}
             </span>
           </button>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useInstall } from "./app-install";
 import { Dropdown } from "antd";
@@ -27,6 +28,7 @@ const links = [
 
 export function AccountMenu({ user }: { user: PublicUser }) {
   const { logout } = useAuth();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const install = useInstall();
   const [hindi, setHindi] = useState(false);
@@ -48,14 +50,14 @@ export function AccountMenu({ user }: { user: PublicUser }) {
       }}
       popupRender={() => (
         <nav aria-label="Account" lang={hindi ? "hi" : "en"}
-          className="max-h-[min(78dvh,720px)] w-[min(290px,92vw)] overflow-y-auto overscroll-contain rounded-sm bg-white text-base text-black shadow-[0_2px_12px_rgba(0,0,0,.28)] [&_.anticon]:text-lg [&_.anticon]:text-black">
+          className="max-h-[min(78dvh,720px)] w-[min(290px,92vw)] overflow-y-auto overscroll-contain rounded-3xl border border-line bg-white text-base text-blue-950 shadow-xl [&_.anticon]:text-lg [&_.anticon]:text-brand-dark">
           <div className="flex items-center gap-4 px-4 pt-4 pb-3">
             <UserAvatar name={user.name} src={user.avatar} size={52} />
             <strong className="min-w-0 truncate text-lg">{user.name}</strong>
           </div>
           <div className="px-4 pb-3">
             <Link href="/profile" onClick={() => setOpen(false)}
-              className="block rounded-sm bg-brand-dark py-2 text-center text-base font-bold text-white! hover:bg-blue-900">
+              className="block rounded-full bg-brand-dark py-2 text-center text-base font-bold text-white! hover:bg-blue-900">
               {hindi ? "प्रोफ़ाइल देखें और बदलें" : "View and edit profile"}
             </Link>
           </div>
@@ -78,7 +80,8 @@ export function AccountMenu({ user }: { user: PublicUser }) {
           <button className={row} onClick={() => { setOpen(false); install(); }}><DownloadOutlined />{hindi ? "SellBee इंस्टॉल करें" : "Install SellBee"}</button>
           <button className={row} onClick={async () => {
             await logout();
-            window.location.assign(user.role === "admin" ? "/admin-login" : "/");
+            router.replace("/");
+            router.refresh();
           }}><LogoutOutlined />{hindi ? "लॉग आउट" : "Logout"}</button>
         </nav>
       )}>

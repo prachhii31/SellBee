@@ -5,7 +5,6 @@ export type PublicUser = {
   email: string;
   phone?: string;
   avatar?: string;
-  role?: "user" | "admin";
   createdAt: string;
 };
 

@@ -25,8 +25,8 @@ export function Providers({ children }: { children: ReactNode }) {
           colorBgContainer: theme.surface,
           colorBgElevated: theme.surface,
           colorSplit: theme.border,
-          borderRadius: 4,
-          borderRadiusLG: 6,
+          borderRadius: 14,
+          borderRadiusLG: 22,
           boxShadow: "none",
           boxShadowSecondary: "0 12px 32px -12px rgba(0,0,0,.18)",
           fontFamily: "var(--font-geist-sans), sans-serif",
@@ -34,8 +34,8 @@ export function Providers({ children }: { children: ReactNode }) {
           fontWeightStrong: 700,
         },
         components: {
-          Button: { primaryColor: "#ffffff", fontWeight: 700, primaryShadow: "none", defaultShadow: "none" },
-          Card: { colorBgContainer: theme.surface },
+          Button: { borderRadius: 999, borderRadiusLG: 999, borderRadiusSM: 999, colorPrimary: theme.linkText, primaryColor: "#ffffff", fontWeight: 700, primaryShadow: "none", defaultShadow: "none" },
+          Card: { colorBgContainer: theme.surface, borderRadiusLG: 26, headerFontSize: 18 },
           Typography: { fontFamilyCode: "inherit" },
         },
       }}

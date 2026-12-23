@@ -4,17 +4,15 @@ import { CityPicker, useSearchCity } from "@/features/location/city-picker";
 import { ListingSearch } from "@/components/ui/listing-search";
 import Link from "next/link";
 import { BeezoLogo } from "./beezo-logo";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, FloatButton, Skeleton } from "antd";
 import { CategoryBar } from "./category-bar";
 import {
-  HeartOutlined,
-  PlusOutlined,
+  ArrowRightOutlined, CloseOutlined, GlobalOutlined, CustomerServiceOutlined, TagsOutlined, AppstoreOutlined, HeartOutlined,
   SearchOutlined,
   UserOutlined,
 } from "@ant-design/icons";
-import { LinkButton } from "@/components/ui/link-button";
 import { ChatLink } from "@/features/chat/chat-link";
 import { AccountMenu } from "./account-menu";
 import { useAuth } from "@/features/auth/hooks/use-auth";
@@ -26,6 +24,9 @@ export function Header() {
   const { user, loading } = useAuth();
   const [query, setQuery] = useState("");
   const city = useSearchCity();
+  const path = usePathname();
+  const home = path === "/";
+  const [banner, setBanner] = useState(true);
 
   const search = () => {
     const params = new URLSearchParams();
@@ -35,55 +36,58 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-tile shadow-[0_1px_0_var(--color-line)]">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-2 py-2 sm:gap-4 sm:px-4 lg:flex-nowrap">
-        <div className="max-sm:[&_svg:last-child]:w-16 max-[360px]:[&_svg:last-child]:hidden">
-          <BeezoLogo />
+    <>
+      {home && banner && <div className="bg-[#092452] text-white">
+        <div className="mx-auto flex min-h-12 w-[92%] max-w-[1640px] items-center gap-3 text-sm md:w-[86%] md:text-base">
+          <GlobalOutlined className="text-blue-200" />
+          <strong>SellBee Marketplace</strong>
+          <span className="hidden border-l border-white/40 pl-3 text-blue-100 md:inline">Buy and sell locally across India</span>
+          <Link className="ml-auto flex items-center gap-2 font-semibold text-blue-100!" href="/post">Post an ad <ArrowRightOutlined /></Link>
+          <button aria-label="Dismiss banner" className="cursor-pointer p-2" onClick={() => setBanner(false)}><CloseOutlined /></button>
         </div>
-
-        {/* Search: location pill + search pill with a round button */}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            search();
-          }}
-          className="order-last flex w-full min-w-0 items-center gap-3 lg:order-0 lg:flex-1"
-        >
-          <div className="w-36 shrink-0 rounded-full border border-line bg-surface px-2 py-1.5 xl:w-60"><CityPicker /></div>
-          <div className="flex min-w-0 flex-1 items-center gap-1 rounded-full border border-line bg-surface py-1 pr-1 pl-4 focus-within:border-brand">
-            <ListingSearch value={query} onChange={setQuery} city={city} placeholder='Search "Bikes"' />
-            <Button type="primary" shape="circle" size="large" htmlType="submit" aria-label="Search" icon={<SearchOutlined />} />
+      </div>}
+      <header className="sticky top-0 z-50 bg-white/95 shadow-[0_8px_28px_#09245220] backdrop-blur">
+        <div className="mx-auto flex min-h-17 max-w-[1940px] flex-wrap items-center justify-between gap-3 px-4 py-2 text-brand-dark lg:min-h-[84px] lg:px-5 xl:px-8">
+          <div className="max-[365px]:[&_img]:h-7!"><BeezoLogo /></div>
+          <nav className="order-last [&_a]:text-brand-dark! flex w-full items-center justify-between gap-3 whitespace-nowrap text-sm font-semibold lg:order-none lg:w-auto lg:text-[16px] xl:gap-8 2xl:gap-11">
+            <Link href="/search">Products</Link>
+            <CategoryBar inline />
+            <Link className="hidden sm:block" href="/search?sort=newest">New arrivals</Link>
+            <Link className="hidden items-center gap-2 xl:flex" href="/my-ads"><AppstoreOutlined /> My ads</Link>
+            <Link className="hidden items-center gap-2 2xl:flex" href="/search?sort=price_asc"><TagsOutlined /> Deals</Link>
+            <Link href="/post">Post an ad</Link>
+          </nav>
+          <div className="flex items-center gap-2 text-xl sm:gap-4 xl:gap-6 [&_a]:text-brand-dark [&_.anticon]:text-[20px]">
+            <Link aria-label="Search" href="/search"><SearchOutlined /></Link>
+            <div className="hidden w-38 rounded-full border border-line bg-white px-1 py-1 shadow-xs sm:block"><CityPicker /></div>
+            <NotificationBell />
+            <div className="[&_a>span:last-child]:hidden"><ChatLink key={user?.id} signedIn={!!user} /></div>
+            <Link href="/wishlist" aria-label="Wishlist"><HeartOutlined /></Link>
+            <Link className="hidden xl:block" href="/help" aria-label="Help"><CustomerServiceOutlined /></Link>
+            {loading ? <Skeleton.Avatar active /> : user ? <AccountMenu user={user} /> :
+              <Link href="/login" aria-label="Login" className="grid size-10 place-items-center rounded-full bg-brand-dark text-white!"><UserOutlined /></Link>}
           </div>
-        </form>
-
-        {/* Right side: icons with labels under them */}
-        <div className="ml-auto flex shrink-0 items-center gap-3 sm:gap-6 lg:ml-0">
-          <Link href="/wishlist" aria-label="Saved ads" className="flex flex-col items-center text-ink hover:text-brand">
-            <HeartOutlined className="text-2xl" />
-            <span className="hidden text-xs font-medium text-brand-dark sm:block">Wishlist</span>
-          </Link>
-          <ChatLink key={user?.id} signedIn={!!user} />
-
-          {loading ? (
-            <Skeleton.Avatar active size="small" />
-          ) : user ? (
-            <AccountMenu user={user} />
-          ) : (
-            <Link href="/login" aria-label="Login" className="text-xl text-ink hover:text-brand-dark">
-              <UserOutlined />
-            </Link>
-          )}
-
-          <LinkButton href="/post" size="large" shape="round"
-            className="border-2! border-brand! bg-surface! font-bold! text-brand-dark! hover:bg-brand-light! max-sm:gap-1! max-sm:px-3! max-sm:text-sm!"
-            icon={<PlusOutlined />}>
-            Post Ad
-          </LinkButton>
-          <NotificationBell />
         </div>
-      </div>
-      <CategoryBar />
-      <FloatButton.BackTop visibilityHeight={500} aria-label="Back to top" />
-    </header>
+      </header>
+      {!home && path !== "/chat" && (
+        <div className="market-band px-3 py-5 md:py-7">
+          <form className="mx-auto flex max-w-3xl items-center rounded-full bg-white p-1.5 shadow-lg" onSubmit={e => { e.preventDefault(); search(); }}>
+            <div className="w-28 shrink-0 border-r border-line sm:hidden"><CityPicker /></div>
+            <div className="flex min-w-0 flex-1 sm:px-4 [&_.ant-select]:text-[16px]">
+              <ListingSearch value={query} onChange={setQuery} city={city} placeholder="Search listings..." />
+            </div>
+            <Button type="primary" shape="round" size="large" htmlType="submit" aria-label="Search listings" icon={<SearchOutlined />} className="bg-brand-dark!">
+              <span className="hidden sm:inline">Search</span>
+            </Button>
+          </form>
+        </div>
+      )}
+      {home && <>
+        <FloatButton.BackTop visibilityHeight={500} aria-label="Back to top" style={{ bottom: 104 }} />
+        <Link href="/help" className="fixed right-5 bottom-6 z-40 flex items-center gap-2 rounded-full bg-blue-950 px-5 py-4 font-bold text-white! shadow-lg hover:bg-brand-dark max-sm:hidden">
+          <CustomerServiceOutlined /> Help
+        </Link>
+      </>}
+    </>
   );
 }

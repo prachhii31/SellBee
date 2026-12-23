@@ -8,7 +8,7 @@ import { AUTH_COOKIE } from "@/config/constants";
  */
 export function proxy(request: NextRequest) {
   if (!request.cookies.has(AUTH_COOKIE)) {
-    const login = new URL(request.nextUrl.pathname.startsWith("/admin") ? "/admin-login" : "/login", request.url);
+    const login = new URL("/login", request.url);
     login.searchParams.set("next", request.nextUrl.pathname);
     return NextResponse.redirect(login);
   }
@@ -16,5 +16,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/account", "/my-ads/:path*", "/wishlist", "/profile", "/ads/:id/edit", "/admin/:path*"],
+  matcher: ["/account", "/my-ads/:path*", "/wishlist", "/profile", "/ads/:id/edit"],
 };

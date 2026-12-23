@@ -4,37 +4,25 @@ import Image from "next/image";
 import { useState } from "react";
 import { CategoryIcon } from "./category-icon";
 
-const icons = new Map([
-  ["cars", "cars"],
-  ["bikes", "bikes"],
-  ["mobiles", "mobiles"],
-  ["properties", "properties"],
-  ["jobs", "jobs"],
-  ["electronics", "electronics"],
-  ["commercial-vehicles", "spares"],
-  ["furniture", "furnitures"],
-  ["fashion", "fashion"],
-  ["hobbies", "hobbies"],
-  ["pets", "pets"],
-  ["services", "services"],
-]);
+import { DEFAULT_CATEGORIES } from "@/config/constants";
 
 export function CategoryThumb({
   slug,
   icon,
   className = "h-6 w-6",
+  size = 128,
   iconClassName = "text-2xl text-brand-dark!",
-}: { slug: string; icon: string; className?: string; iconClassName?: string }) {
+}: { slug: string; icon: string; size?: number; className?: string; iconClassName?: string }) {
   const [failed, setFailed] = useState<string>();
-  const filename = icons.get(slug);
-  if (!filename || failed === slug) return <CategoryIcon name={icon} className={iconClassName} />;
+  const known = DEFAULT_CATEGORIES.some(category => category.slug === slug);
+  if (!known || failed === slug) return <CategoryIcon name={icon} className={iconClassName} />;
   return (
     <Image
-      src={`/categories/${filename}.png`}
-      width={128}
-      height={128}
+      src={`/categories/home-${slug}.jpg`}
+      width={size}
+      height={size}
       alt=""
-      className={`${className} object-contain`}
+      className={`${className} rounded-xl object-cover`}
       onError={() => setFailed(slug)}
     />
   );

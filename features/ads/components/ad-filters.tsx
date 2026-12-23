@@ -109,7 +109,7 @@ function FilterPanel({ categories, stats, close }: Props & { close: () => void }
   }
   return (
     <div className="text-sm">
-      <details open className="border-b border-black/10 pb-4">
+      <details open className="border-b border-line pb-4">
         <summary className="mb-2 cursor-pointer font-semibold">Categories</summary>
         <Select className="w-full" allowClear showSearch={{ optionFilterProp: "label" }}
           placeholder="All categories" value={slug || undefined} onChange={chooseCategory}
@@ -122,7 +122,7 @@ function FilterPanel({ categories, stats, close }: Props & { close: () => void }
         {parent && <div className="mt-3 grid gap-1">
           {[parent, ...parent.children].map(item => (
             <button key={item.slug} type="button" onClick={() => chooseCategory(item.slug)}
-              className={"flex cursor-pointer justify-between gap-1 rounded px-2 py-1 text-left hover:bg-brand-light " +
+              className={"flex cursor-pointer justify-between gap-1 rounded-xl px-2 py-1 text-left hover:bg-brand-light " +
                 (slug === item.slug ? "bg-brand-light font-semibold" : "")}>
               {item === parent ? "All " + parent.name : item.name}
               <span className="text-muted">{item === parent
@@ -194,7 +194,8 @@ export function AdFilters(props: Props) {
   return (
     <>
       <Button block className="lg:hidden!" onClick={() => setOpen(true)}>Filters</Button>
-      <div className="hidden rounded-xl border border-black/10 bg-white px-4 pt-4 lg:block">
+      <div className="market-panel hidden px-5 pt-5 lg:block">
+        <h2 className="mb-4 text-xl tracking-tight text-brand-dark">Filters</h2>
         <FilterPanel key={key} {...props} close={() => {}} />
       </div>
       <Drawer title="Filters" open={open} onClose={() => setOpen(false)} destroyOnHidden>
@@ -211,7 +212,7 @@ export function SearchControls() {
   return (
     <div className="mb-4 flex flex-wrap items-center gap-2">
       {tags.map(([name,value], i) => (
-        <button key={i} className="cursor-pointer rounded-full border border-black/15 bg-white px-3 py-1 text-sm"
+        <button key={i} className="cursor-pointer rounded-full border border-blue-200 bg-white px-3 py-1 text-sm"
           onClick={() => {
             const params = new URLSearchParams(search);
             params.delete(name, value);

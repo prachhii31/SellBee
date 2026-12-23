@@ -13,8 +13,7 @@ import {
 /** GET /api/auth/google?next=/my-ads → step 1: send the user to Google. */
 export async function GET(req: NextRequest) {
   const next = safeNext(req.nextUrl.searchParams.get("next"));
-  const portal = /^\/admin(?:\/|$)/.test(next) ? "/admin-login" : "/login";
-  if (!isGoogleConfigured()) redirect(portal + "?error=google_not_configured");
+  if (!isGoogleConfigured()) redirect("/login?error=google_not_configured");
 
   const state = randomBytes(16).toString("hex");
   const store = await cookies();

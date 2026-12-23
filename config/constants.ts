@@ -10,7 +10,6 @@ export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "im
 
 export const AD_CONDITIONS = ["new", "used"] as const;
 export const AD_STATUSES = ["active", "sold"] as const;
-export const USER_ROLES = ["user", "admin"] as const;
 
 /** An ad stays live this many days after posting or renewal. */
 export const AD_EXPIRY_DAYS = 30;
@@ -19,6 +18,7 @@ export const RENEW_WINDOW_DAYS = 3;
 
 export const SORT_OPTIONS = [
   { value: "newest", label: "Newest first" },
+  { value: "popular", label: "Most viewed" },
   { value: "price_asc", label: "Price: low to high" },
   { value: "price_desc", label: "Price: high to low" },
 ] as const;

@@ -55,7 +55,7 @@ export function PackageShop({ userId, ads, cart }: Props) {
       <p>Feature one active listing at a time. Each listing has its own checkout.</p>
       {ads.length ? (
         <label className="my-5 block">Listing
-          <select className="mt-2 block w-full rounded-lg border border-line p-3" value={selected} onChange={e => select(e.target.value)}>
+          <select className="mt-2 block w-full rounded-2xl border border-line p-3" value={selected} onChange={e => select(e.target.value)}>
             {ads.map(ad => <option key={ad.id} value={ad.id}>{ad.title}</option>)}
           </select>
         </label>
@@ -64,7 +64,7 @@ export function PackageShop({ userId, ads, cart }: Props) {
         {Object.entries(BOOST_PLANS).map(([id, plan]) => {
           const added = items.includes(selected + ":" + id);
           return (
-            <div key={id} className="rounded-xl bg-brand-light p-5">
+            <div key={id} className="rounded-3xl border border-blue-100 bg-linear-to-b from-blue-50 to-white p-5 shadow-sm">
               {plan.label}
               <p className="my-3 text-2xl font-bold">{formatPrice(plan.amount / 100)}</p>
               <Button type="primary" disabled={!selected || added} onClick={() => update(selected, id)}>

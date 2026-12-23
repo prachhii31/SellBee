@@ -20,13 +20,13 @@ function Phone({ listing = false }: { listing?: boolean }) {
       <div className="mt-2 flex items-center gap-2 rounded-lg bg-brand-light p-2 text-[11px] text-brand-dark"><SearchOutlined /> Search nearby</div>
       {listing ? (
         <div className="mt-2 rounded-lg border border-line p-2">
-          <Image src="/categories/cars.png" width={120} height={120} alt="" className="h-20 object-cover" />
+          <Image src="/categories/home-cars.jpg" width={120} height={120} alt="" className="h-20 object-cover" />
           <p className="text-xs font-bold">₹ 4,50,000</p>
         </div>
       ) : (
         <div className="mt-3 grid grid-cols-2 gap-2">
-          {["bikes", "mobiles", "fashion", "furnitures"].map(name => (
-            <Image key={name} src={"/categories/" + name + ".png"} alt="" width={66} height={66} className="rounded-lg bg-brand-light p-1" />
+          {["bikes", "mobiles", "fashion", "furniture"].map(name => (
+            <Image key={name} src={"/categories/home-" + name + ".jpg"} alt="" width={66} height={66} className="rounded-xl object-cover" />
           ))}
         </div>
       )}
@@ -49,7 +49,7 @@ export function AppBanner() {
           <Phone /><Phone listing />
         </div>
         <div className="flex-1">
-          <h2 id="app-title" className="font-sans text-2xl font-bold tracking-tight text-black uppercase">Try the SellBee app</h2>
+          <h2 id="app-title" className="font-sans text-2xl font-bold tracking-tight text-blue-950">Try the SellBee app</h2>
           <p className="mt-3 max-w-sm text-base">Find deals nearby, post ads and chat with sellers from your phone.</p>
           <button onClick={() => install()} className="mt-4 inline-flex cursor-pointer items-center gap-2 font-semibold text-brand-dark hover:underline">
             <DownloadOutlined /> Install on this device

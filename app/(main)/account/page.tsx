@@ -48,7 +48,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
         <p>{joined ? "You’re on the waitlist." : "Membership is coming soon. Join the waitlist for free."}</p>
         <input type="hidden" name="role" value={tab} />
         {joined && <input type="hidden" name="leave" value="1" />}
-        <button className="mt-5 cursor-pointer rounded-lg bg-brand-dark px-5 py-3 text-white">{joined ? "Leave waitlist" : "Join waitlist"}</button>
+        <button className="mt-5 cursor-pointer rounded-full bg-brand-dark px-5 py-3 text-white">{joined ? "Leave waitlist" : "Join waitlist"}</button>
       </form>
     );
   } else {
@@ -56,9 +56,9 @@ export default async function Account({ searchParams }: { searchParams: Promise<
     content = <PackageShop key={tab} cart={tab === "cart"} userId={user.id} ads={ads.map(a => ({ id: a._id, title: a.title }))} />;
   }
   return (
-    <section className="mx-auto max-w-3xl px-5 py-10">
-      <h1 className="mb-6 font-sans text-3xl font-bold">{titles[tab as keyof typeof titles]}</h1>
-      {content}
+    <section className="mx-auto w-[92%] max-w-4xl py-10">
+      <h1 className="market-title mb-6">{titles[tab as keyof typeof titles]}</h1>
+      <div className="market-panel p-5 sm:p-8">{content}</div>
     </section>
   );
 }

@@ -7,7 +7,7 @@ export function AdGallery({ images, title }: { images: string[]; title: string }
   const [active, setActive] = useState(0);
 
   if (images.length === 0) {
-    return <div className="flex h-96 items-center justify-center rounded-lg bg-gray-200 text-gray-500">No photos</div>;
+    return <div className="flex h-96 items-center justify-center rounded-[26px] bg-blue-50 text-gray-500">No photos</div>;
   }
 
   return (
@@ -15,12 +15,12 @@ export function AdGallery({ images, title }: { images: string[]; title: string }
       items={images}
       preview={{ current: active, onChange: (current) => setActive(current) }}
     >
-      <div className="overflow-hidden rounded-lg bg-black">
+      <div className="overflow-hidden rounded-[26px] border border-line bg-white shadow-sm">
         <Image
           src={images[active]}
           alt={title}
           width="100%"
-          height={420}
+          height="clamp(230px, 68vw, 420px)"
           style={{ objectFit: "contain" }}
         />
       </div>
@@ -31,7 +31,7 @@ export function AdGallery({ images, title }: { images: string[]; title: string }
               key={src}
               type="button"
               onClick={() => setActive(i)}
-              className={`h-16 w-20 shrink-0 overflow-hidden rounded border-2 ${
+              className={`h-16 w-20 shrink-0 overflow-hidden rounded-2xl border-2 ${
                 i === active ? "border-brand" : "border-transparent"
               }`}
             >

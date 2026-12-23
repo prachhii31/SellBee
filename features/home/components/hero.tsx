@@ -1,69 +1,96 @@
 "use client";
 
-import Image from "next/image";
+import { useState } from "react";
 import Link from "next/link";
-import { useId } from "react";
-import { Carousel } from "antd";
-import { APP_NAME } from "@/config/constants";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { AppstoreOutlined, ArrowRightOutlined, FileAddOutlined, SafetyOutlined, SearchOutlined, UserOutlined } from "@ant-design/icons";
+import { DEFAULT_CATEGORIES } from "@/config/constants";
+import { ListingSearch } from "@/components/ui/listing-search";
+import { CityPicker, useSearchCity } from "@/features/location/city-picker";
 
-/** One banner slide per category. Edit here to change text, picture or link.
- *  floor = empty space under the item in its picture (%), so the shadow sits right under it.
- *  wide = a flat item (like a car): use a wide box and trim the empty space above and below it. */
-const SLIDES = [
-  { line: "Get your affordable", thing: "Car", word: "from", note: "Verified sellers near you", image: "cars", slug: "cars", floor: 16, wide: true },
-  { line: "Upgrade your", thing: "Phone", word: "on", note: "Great deals on every brand", image: "mobiles", slug: "mobiles", floor: 1 },
-  { line: "Refresh your", thing: "Style", word: "with", note: "Clothes, shoes and more", image: "fashion", slug: "fashion", floor: 2 },
-  { line: "Ride home your", thing: "Bike", word: "from", note: "Motorcycles and scooters", image: "bikes", slug: "bikes", floor: 7 },
-  { line: "Play your new", thing: "Guitar", word: "from", note: "Musical instruments and more", image: "hobbies", slug: "hobbies-musical-instruments", floor: 3 },
+const photos = [
+  ["electronics", "Electronics"], ["fashion", "Fashion"], ["furniture", "Furniture"],
+  ["cars", "Cars"], ["mobiles", "Mobile phones"], ["bikes", "Bikes"],
+];
+const allPhotos = [
+  ...photos,
+  ...DEFAULT_CATEGORIES.filter(c => !photos.some(([slug]) => slug === c.slug))
+    .map(c => [c.slug, c.name]),
 ];
 
-/** Round badge with the app name running around it, slowly spinning. */
-function NameBadge({ className }: { className: string }) {
-  const id = useId();
-  const name = APP_NAME.toUpperCase();
+export function Hero({ maxAdImages, adExpiryDays }: { maxAdImages: number; adExpiryDays: number }) {
+  const router = useRouter();
+  const city = useSearchCity();
+  const [category, setCategory] = useState("");
+  const [query, setQuery] = useState("");
+  const [expanded, setExpanded] = useState(false);
+
   return (
-    <svg aria-hidden="true" viewBox="0 0 100 100" className={"absolute motion-safe:animate-[spin_20s_linear_infinite] " + className}>
-      <defs><path id={id} d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0" /></defs>
-      <circle cx="50" cy="50" r="50" fill="#1d4fd8" />
-      <circle cx="50" cy="50" r="27" fill="none" stroke="rgba(255,255,255,.35)" />
-      <text fill="white" fontSize="11" fontWeight="800" letterSpacing="2.5">
-        <textPath href={"#" + id} textLength="230" lengthAdjust="spacing">{`${name} • ${name} • `}</textPath>
-      </text>
-    </svg>
-  );
-}
-
-export function Hero() {
-  return (
-    <section className="mx-auto max-w-7xl px-4 pt-4">
-      <Carousel autoplay={{ dotDuration: true }} autoplaySpeed={5000} className="overflow-hidden rounded-2xl">
-        {SLIDES.map((s) => (
-          <div key={s.slug}>
-            <Link href={`/search?category=${s.slug}`}
-              className="relative flex h-60 items-center overflow-hidden bg-linear-to-r from-[#045787] via-[#2563eb] to-[#8ab6ff] px-6 sm:h-72 md:px-14">
-              <NameBadge className="-top-14 left-[38%] size-28 opacity-90 md:size-32" />
-              <NameBadge className="-bottom-12 -left-10 size-32 opacity-90 md:size-40" />
-
-              <div className="relative z-10 max-w-[60%] text-white">
-                <h1 className="font-sans text-[clamp(1.5rem,3.6vw,3rem)] leading-tight font-bold text-white">
-                  {s.line}<br />{s.thing} {s.word} <span className="text-[#ffd54a]">{APP_NAME}</span>
-                </h1>
-                <p className="mt-2 text-sm text-white/85 md:text-base">{s.note}</p>
-                <span className="mt-5 inline-block rounded-full bg-white px-5 py-2 text-sm font-bold text-brand-dark">
-                  Explore {s.thing.toLowerCase()}s &rarr;
-                </span>
-              </div>
-
-              {/* Product with a soft shadow under it */}
-              <div className={"absolute top-6 right-2 bottom-3 md:right-12 " + ("wide" in s ? "top-auto! aspect-video w-[48%] md:top-6! md:w-auto md:max-w-[58%]" : "aspect-square max-w-[45%]")}>
-                <div className="absolute inset-x-[15%] h-4 rounded-full bg-black/35 blur-md" style={{ bottom: s.floor + "%" }} />
-                <Image src={`/categories/${s.image}.png`} alt="" fill priority={s.slug === "cars"}
-                  sizes="(min-width: 768px) 480px, 60vw" className={("wide" in s ? "object-cover" : "object-contain") + " drop-shadow-[0_16px_14px_rgba(0,0,0,.3)]"} />
-              </div>
-            </Link>
+    <section className="relative isolate bg-linear-to-b from-[#0b4295] via-[#145ac5] to-[#4289ed] text-white">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <div className="absolute top-1/2 left-1/2 size-[77vw] -translate-1/2 rounded-full border border-white/10" />
+        <div className="absolute top-1/2 left-1/2 size-[52vw] -translate-1/2 rounded-full border border-white/10" />
+        <div className="absolute -top-42 -right-20 size-[31vw] rounded-full border border-white/10" />
+        <div className="absolute top-[39%] left-1/2 h-[65vw] w-[135vw] -translate-x-1/2 rounded-[50%] border-2 border-white/10 p-[5vw]">
+          <div className="size-full rounded-[50%] border-2 border-dashed border-white/10" />
+        </div>
+      </div>
+      <div className="mx-auto w-[92%] max-w-[1640px] pt-6 pb-10 md:w-[86%] md:pt-10">
+        <div className="flex items-center justify-between gap-3 text-sm md:text-base">
+          <span className="hidden items-center gap-2 sm:flex"><SafetyOutlined /><strong>SellBee</strong><span className="hidden text-blue-100 lg:inline">&middot; Local classifieds across India</span></span>
+          <div className="w-34 rounded-full bg-white text-ink sm:hidden"><CityPicker /></div>
+          <div className="flex gap-3 font-semibold">
+            <Link href="/post" className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-brand-dark!"><FileAddOutlined /> Post an ad <ArrowRightOutlined /></Link>
+            <Link href="/my-ads" className="hidden items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-white! sm:flex"><UserOutlined /> My listings <ArrowRightOutlined /></Link>
           </div>
-        ))}
-      </Carousel>
+        </div>
+        <h1 className="mt-6 text-center text-[clamp(2rem,3.1vw,3.65rem)] leading-[1.1] font-extrabold tracking-[-.045em]">Buy and sell locally with SellBee</h1>
+        <p className="mt-3 text-center text-[clamp(1rem,1.1vw,1.22rem)] text-blue-50">Find deals nearby or give something you own a new home.</p>
+        <form onSubmit={e => {
+          e.preventDefault();
+          const params = new URLSearchParams();
+          if (category) params.set("category", category);
+          if (query.trim()) params.set("q", query.trim());
+          if (city !== "All India") params.set("city", city);
+          router.push("/search?" + params);
+        }} className="mx-auto mt-6 flex max-w-[960px] flex-wrap items-center rounded-[30px] bg-white p-1.5 text-ink shadow-lg md:flex-nowrap md:rounded-full">
+          <label className="mx-3 flex w-full items-center gap-2 border-b border-line py-2 font-semibold md:mx-0 md:h-14 md:w-55 md:border-r md:border-b-0 md:px-4">
+            <AppstoreOutlined className="rounded-lg bg-brand-light p-2 text-brand-dark" />
+            <select aria-label="Category" value={category} onChange={e => setCategory(e.target.value)} className="min-w-0 flex-1 cursor-pointer truncate bg-white text-[16px]">
+              <option value="">All Categories</option>
+              {DEFAULT_CATEGORIES.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+            </select>
+          </label>
+          <div className="flex min-w-0 flex-1 px-2 [&_.ant-select]:text-[17px]">
+            <ListingSearch value={query} onChange={setQuery} city={city} category={category} placeholder="Search cars, phones, furniture..." />
+          </div>
+          <button aria-label="Search listings" className="flex h-12 cursor-pointer items-center justify-center gap-3 rounded-full bg-brand-dark px-5 text-[19px] font-bold text-white hover:bg-brand-hover md:h-[58px] md:px-9">
+            <SearchOutlined /><span className="hidden sm:block">Search</span>
+          </button>
+        </form>
+        <div className="mx-auto mt-8 grid max-w-[1156px] grid-cols-2 gap-y-4 border-t border-white/25 pt-6 sm:grid-cols-4 sm:divide-x sm:divide-white/30">
+          {[[DEFAULT_CATEGORIES.length, "Categories"], [maxAdImages, "Photos per ad"], [adExpiryDays, "Days per listing"], ["Direct", "Seller chat"]].map(([value, label]) => (
+            <div key={label} className="flex flex-wrap items-center justify-center gap-x-2 text-xs font-bold text-blue-100 uppercase lg:text-base">
+              <strong className="text-[20px] tracking-tight text-white normal-case lg:text-[26px]">{value}</strong>{label}
+            </div>
+          ))}
+        </div>
+        <div className="mt-10 mb-6 flex items-center justify-between gap-3 md:mt-11 md:mb-8">
+          <h2 className="flex items-center gap-3 text-[clamp(1.25rem,1.7vw,1.95rem)] leading-tight tracking-tight">Trending on SellBee
+            <span className="hidden rounded-full border border-white/30 bg-white/15 px-3 py-1 text-base font-semibold tracking-normal lg:inline">&#10023; Popular categories</span>
+          </h2>
+          <button aria-expanded={expanded} onClick={() => setExpanded(!expanded)} className="flex shrink-0 cursor-pointer items-center gap-2 text-sm font-semibold sm:text-[17px]">{expanded ? "Show less" : "View all categories"} <ArrowRightOutlined rotate={expanded ? -90 : 0} /></button>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 xl:gap-5">
+          {(expanded ? allPhotos : photos).map(([slug, name]) => (
+            <Link key={slug} href={"/search?category=" + slug} className="group relative aspect-square overflow-hidden rounded-[20px] bg-brand-light shadow-md">
+              <Image src={"/categories/home-" + slug + ".jpg"} alt="" fill sizes="(max-width:640px) 46vw,(max-width:1024px) 30vw, 15vw" className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-105" />
+              <span className="absolute inset-x-2 bottom-2 rounded-[15px] border border-blue-200 bg-blue-50/95 px-1 py-2.5 text-center text-base font-bold tracking-tight text-blue-950 backdrop-blur-sm xl:inset-x-3 xl:bottom-3 xl:text-[16px]">{name}</span>
+            </Link>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

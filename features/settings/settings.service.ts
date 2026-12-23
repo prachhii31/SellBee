@@ -1,10 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import { connectDB } from "@/lib/db";
-import { logAdminAction } from "@/features/admin/audit.service";
 import { Setting } from "./setting.model";
 import { DEFAULT_SETTINGS, type PublicSettings, type SiteSettings } from "./settings.types";
-import type { UpdateSettingsInput } from "./settings.schema";
 
 const KEY = "site";
 
@@ -36,13 +34,4 @@ export async function getPublicSettings(): Promise<PublicSettings> {
     maxAdImages: s.maxAdImages,
     premiumPrice: s.premiumPrice,
   };
-}
-
-export async function updateSettings(adminId: string, input: UpdateSettingsInput) {
-  await connectDB();
-  await Setting.updateOne({ key: KEY }, { $set: input }, { upsert: true });
-  await logAdminAction(adminId, "settings.update", { type: "settings", id: KEY, label: "Site settings" }, {
-    changed: Object.keys(input).join(", "),
-  });
-  return { saved: true };
 }

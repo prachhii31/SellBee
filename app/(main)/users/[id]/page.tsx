@@ -38,7 +38,7 @@ async function SellerDetails({ params }: { params: PageProps<"/users/[id]">["par
         <div className="flex items-center gap-4">
           <UserAvatar size={80} name={seller.name} src={seller.avatar} />
           <div>
-            <h1 className="text-3xl">{seller.name}</h1>
+            <h1 className="market-title">{seller.name}</h1>
             <p className="text-gray-500">
               <CalendarOutlined /> Member since {new Date(seller.createdAt).getFullYear()}
             </p>

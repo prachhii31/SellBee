@@ -35,7 +35,7 @@ export function AdForm({ categories, ad, initialCategory }: Props) {
   const [fileList, setFileList] = useState<UploadFile[]>(
     ad?.images.map((url, i) => ({ uid: String(-i - 1), name: `photo-${i + 1}`, status: "done", url })) ?? [],
   );
-  // Photo limit comes from the admin's Site settings (falls back to the default while loading).
+  // Photo limit comes from site settings (falls back to the default while loading).
   const { data: site } = useFetch<PublicSettings>("/api/settings");
   const maxImages = site?.maxAdImages ?? MAX_AD_IMAGES;
   const [form] = Form.useForm<FormValues>();
@@ -190,7 +190,7 @@ export function AdForm({ categories, ad, initialCategory }: Props) {
           />
         </Form.Item>
         {categoryFields.length > 0 && (
-          <div key={categorySlug} className="mb-5 rounded-xl border border-gray-200 p-4">
+          <div key={categorySlug} className="mb-5 rounded-3xl border border-blue-100 bg-blue-50/60 p-5">
             <h3 className="mb-4 text-lg font-semibold">
               {selectedSubcategory?.name} Details
             </h3>

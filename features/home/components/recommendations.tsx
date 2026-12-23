@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { Button } from "antd";
-import { DEFAULT_CATEGORIES } from "@/config/constants";
+import Link from "next/link";
+import { ArrowRightOutlined } from "@ant-design/icons";
 import { api } from "@/lib/api";
 import { AdGrid } from "@/features/ads/components/ad-grid";
 import type { AdDTO, Paginated } from "@/features/ads/ads.types";
@@ -11,22 +12,19 @@ type Page = Paginated<AdDTO>;
 
 export function Recommendations({ initial }: { initial: Page }) {
   const [results, setResults] = useState(initial);
-  const [category, setCategory] = useState("");
-  const [sort, setSort] = useState("newest");
+  const [sort, setSort] = useState("popular");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
 
-  async function load(nextCategory: string, nextSort: string, page = 1) {
+  async function load(nextSort: string, page = 1) {
     if (busy) return;
     setBusy(true);
     setError(false);
     try {
       const params = new URLSearchParams({ sort: nextSort, page: String(page) });
-      if (nextCategory) params.set("category", nextCategory);
       const data = await api.get<Page>("/api/ads?" + params);
       const items = page === 1 ? data.items : [...results.items, ...data.items];
       setResults({ ...data, items: Array.from(new Map(items.map(ad => [ad._id, ad])).values()) });
-      setCategory(nextCategory);
       setSort(nextSort);
     } catch {
       setError(true);
@@ -35,33 +33,35 @@ export function Recommendations({ initial }: { initial: Page }) {
     }
   }
 
-  const chip = "shrink-0 cursor-pointer rounded-full border border-line bg-white px-4 py-2 text-sm transition-colors hover:border-brand aria-pressed:border-brand-dark aria-pressed:bg-brand-dark aria-pressed:text-white";
+  const tabs = [["popular", "Trending"], ["newest", "New Arrivals"], ["price_asc", "Lowest Price"]];
   return (
-    <section aria-label="Recommendation filters" aria-busy={busy}>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="flex min-w-0 flex-1 basis-80 gap-2 overflow-x-auto py-1">
-          {[{ slug: "", name: "All" }, ...DEFAULT_CATEGORIES].map(c => (
-            <button key={c.slug} className={chip} disabled={busy} aria-pressed={category === c.slug}
-              onClick={() => load(c.slug, sort)}>{c.name}</button>
-          ))}
-        </div>
-        <select aria-label="Sort recommendations" className="cursor-pointer rounded-full border border-line bg-white px-4 py-2 text-sm"
-          value={sort} disabled={busy} onChange={e => load(category, e.target.value)}>
-          <option value="newest">Newest first</option>
-          <option value="price_asc">Price: low to high</option>
-          <option value="price_desc">Price: high to low</option>
-        </select>
+    <section aria-label="Marketplace listings" aria-busy={busy}>
+      <p className="flex items-center gap-3 font-bold tracking-[.18em] text-brand-dark uppercase"><span className="h-px w-9 bg-brand-dark" /> Featured listings</p>
+      <h2 className="mt-5 text-[clamp(2.25rem,3.2vw,3.65rem)] leading-[1.04] font-bold tracking-[-.045em] text-blue-950">
+        What buyers<br />are <span className="font-normal text-brand-dark">looking for.</span>
+      </h2>
+      <div className="mt-6 mb-10 flex flex-wrap items-end justify-between gap-4">
+        <p className="max-w-3xl text-[clamp(1rem,1.2vw,1.35rem)] leading-relaxed text-slate-600">
+          Browse listings across India, save your favourites and chat directly with sellers.
+        </p>
+        <Link href={"/search?sort=" + sort} className="flex items-center gap-3 text-lg font-semibold text-brand-dark">
+          View all listings <span className="grid size-11 place-items-center rounded-full border border-blue-200 hover:bg-blue-100"><ArrowRightOutlined /></span>
+        </Link>
       </div>
-      <div className="mb-4 flex items-center gap-4 text-sm text-muted">
-        <span role="status">{busy ? "Loading listings..." : results.items.length + " of " + results.total + " listings"}</span>
-        {(category || sort !== "newest") &&
-          <button disabled={busy} onClick={() => load("", "newest")} className="cursor-pointer text-brand-dark underline">Reset filters</button>}
+      <div className="mb-7 flex flex-wrap gap-1.5">
+        {tabs.map(([key, label]) => (
+          <button key={key} disabled={busy} aria-pressed={sort === key} onClick={() => load(key)}
+            className="cursor-pointer rounded-full border border-line bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-brand aria-pressed:border-brand-dark aria-pressed:bg-brand-dark aria-pressed:text-white aria-pressed:shadow-md sm:px-5 sm:text-[17px]">
+            {label}
+          </button>
+        ))}
+        <span className="sr-only" role="status">{busy ? "Loading listings..." : results.total + (results.total === 1 ? " listing" : " listings")}</span>
       </div>
       {error && <p role="alert" className="mb-3 text-danger">Could not update listings. Please try again.</p>}
-      <AdGrid ads={results.items} empty={category ? "No listings in this category yet." : "No ads yet. Be the first to post one!"} />
+      <AdGrid ads={results.items} empty="No ads yet. Be the first to post one!" />
       {results.page < results.totalPages && (
         <div className="mt-6 text-center">
-          <Button shape="round" size="large" loading={busy} onClick={() => load(category, sort, results.page + 1)}>Load more</Button>
+          <Button shape="round" size="large" loading={busy} onClick={() => load(sort, results.page + 1)}>Load more</Button>
         </div>
       )}
     </section>

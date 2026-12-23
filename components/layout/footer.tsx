@@ -33,10 +33,10 @@ export function Footer() {
   return (
     <footer className="mt-auto border-t border-line bg-surface text-ink">
       <AppBanner />
-      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-7 px-4 py-9 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="mx-auto grid w-[92%] max-w-[1640px] md:w-[86%] grid-cols-2 gap-x-4 gap-y-7 px-4 py-9 sm:grid-cols-3 lg:grid-cols-5">
         {columns.map(({ title, links }) => (
           <nav key={title} aria-label={title}>
-            <h2 className="mb-3 font-sans text-sm font-bold uppercase tracking-wide">{title}</h2>
+            <h2 className="mb-3 font-sans text-sm font-bold uppercase tracking-wide text-brand-dark">{title}</h2>
             <ul className="space-y-1.5 text-sm text-neutral-600">
               {links.map(({ label, href }) => (
                 <li key={href}>
@@ -49,8 +49,8 @@ export function Footer() {
         <div className="col-span-2 lg:col-span-1"><FooterSocial /></div>
       </div>
 
-      <div className="bg-[#045787] text-white [&_*]:text-white!">
-        <div className="mx-auto max-w-7xl px-4">
+      <div className="bg-[#092452] text-white [&_*]:text-white!">
+        <div className="mx-auto w-[92%] max-w-[1640px] md:w-[86%] px-4">
           <div className="flex justify-center py-6 text-center">
             <Link href="/" className="w-fit">
               <span className="block text-2xl font-medium uppercase tracking-[0.26em]">{APP_NAME}</span>

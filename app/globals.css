@@ -44,23 +44,6 @@
     @apply text-base font-normal;
   }
 
-  body:has(.marketplace-home) {
-    padding: clamp(6px, 1.6vw, 24px) clamp(6px, 2.6vw, 40px);
-    background:
-      radial-gradient(ellipse at 90% 5%, #bcd4fb, transparent 44%),
-      radial-gradient(ellipse at 0% 75%, #cfe0fc, transparent 48%),
-      #eef4fe;
-    background-attachment: fixed;
-  }
-
-  .marketplace-layout:has(.marketplace-home) {
-    overflow: clip;
-    background: white;
-    border: 1px solid #c9daf5;
-    border-radius: clamp(14px, 2vw, 30px);
-    box-shadow: 0 8px 32px rgb(11 74 162 / 10%);
-  }
-
   a {
     color: inherit;
   }
@@ -72,5 +55,54 @@
     font-family: var(--font-geist-sans), sans-serif;
     font-weight: 700;
     letter-spacing: 0;
+  }
+}
+
+@layer components {
+  .market-band {
+    background:
+      radial-gradient(circle at 50% 105%, transparent 45%, #ffffff18 45.2%, transparent 45.4%),
+      radial-gradient(circle at 82% 0%, transparent 24%, #ffffff18 24.2%, transparent 24.4%),
+      linear-gradient(120deg, #0b4295, #145ac5 56%, #3681ed);
+  }
+
+  .market-title {
+    font-size: clamp(1.8rem, 3vw, 2.7rem);
+    font-weight: 750;
+    line-height: 1.12;
+    letter-spacing: -.04em;
+    color: #102955;
+    overflow-wrap: anywhere;
+  }
+
+  .market-panel,
+  .marketplace-layout main .ant-card,
+  .marketplace-layout main .ant-result {
+    min-width: 0;
+    border: 1px solid #dce6f4;
+    border-radius: 26px;
+    background: white;
+    box-shadow: 0 8px 28px #113e8010;
+  }
+
+  .marketplace-layout main .ant-card-head {
+    color: var(--color-brand-dark);
+    border-bottom-color: #e5effb;
+  }
+
+  .marketplace-layout main .ant-result {
+    max-width: 620px;
+    margin: 40px auto;
+  }
+
+  .marketplace-layout main .ant-empty {
+    border-radius: 26px;
+    background: white;
+    border: 1px dashed #bccfea;
+  }
+
+  .marketplace-layout main .ant-form-item-label label {
+    color: #153560;
+    font-weight: 600;
   }
 }

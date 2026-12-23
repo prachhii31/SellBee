@@ -64,7 +64,7 @@ function toColumns(categories: CategoryDTO[], count: number) {
 }
 
 /** Second header row: "All categories" mega menu, quick category chips and today's date. */
-export function CategoryBar() {
+export function CategoryBar({ inline = false }: { inline?: boolean } = {}) {
   const { data: categories = [] } = useFetch<CategoryDTO[]>("/api/categories");
   const pathname = usePathname();
   // The page the menu was opened on. Going to another page (including Back) closes it.
@@ -103,21 +103,21 @@ export function CategoryBar() {
   }, [open]);
 
   return (
-    <div className="relative bg-page shadow-[0_1px_0_var(--color-line)]">
-      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2">
+    <div className={inline ? "" : "relative bg-page shadow-[0_1px_0_var(--color-line)]"}>
+      <div className={inline ? "" : "mx-auto flex max-w-7xl items-center gap-3 px-4 py-2"}>
         <button
           type="button"
           ref={triggerRef}
           aria-expanded={open}
           aria-controls="all-categories"
           onClick={() => setOpenedOn(open ? null : pathname)}
-          className="flex shrink-0 cursor-pointer items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-base font-bold text-white uppercase transition-colors hover:bg-brand-hover"
+          className={inline ? "flex cursor-pointer items-center gap-2" : "flex shrink-0 cursor-pointer items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-base font-bold text-white uppercase transition-colors hover:bg-brand-hover"}
         >
-          <MenuOutlined /> All categories
+          {inline ? "Categories" : <><MenuOutlined /> All categories</>}
           {open ? <UpOutlined className="text-xs" /> : <DownOutlined className="text-xs" />}
         </button>
 
-        <nav className="flex flex-1 gap-3 overflow-x-auto px-2 [scrollbar-width:none]">
+        {!inline && <><nav className="flex flex-1 gap-3 overflow-x-auto px-2 [scrollbar-width:none]">
           {quick.map((slug) => (
             <Link
               key={slug}
@@ -131,14 +131,14 @@ export function CategoryBar() {
 
         <span suppressHydrationWarning className="hidden shrink-0 border-l border-line pl-4 text-sm text-muted xl:block">
           {dayjs().format("D MMM, YYYY")}
-        </span>
+        </span></>}
       </div>
 
       {/* Mega menu: full width under the bar, every category with its subcategories */}
       {open && (
         <div id="all-categories" className="absolute inset-x-0 top-full z-40">
           <div className="mx-auto max-w-7xl px-4">
-            <div ref={panelRef} className="max-h-[calc(100vh-9rem)] overflow-y-auto rounded-b-md border border-t-0 border-line bg-surface px-6 py-8 shadow-[0_24px_48px_-24px_rgba(0,0,0,.25)] sm:px-10">
+            <div ref={panelRef} className="max-h-[calc(100vh-9rem)] overflow-y-auto rounded-b-[28px] border border-t-0 border-line bg-surface px-6 py-8 shadow-[0_24px_48px_-24px_rgba(0,0,0,.25)] sm:px-10">
               <div className="grid grid-cols-1 gap-x-12 sm:grid-cols-2 lg:grid-cols-4">
                 {toColumns(categories, 4).map((column, i) => (
                   <div key={i}>
@@ -153,7 +153,7 @@ export function CategoryBar() {
                       <CategoryThumb
                         slug={c.slug}
                         icon={c.icon}
-                        className="h-8 w-8"
+                        className="size-12 shrink-0"
                         iconClassName="text-2xl text-brand-dark!"
                       />
                       {c.name}

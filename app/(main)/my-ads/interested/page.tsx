@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Interested buyers" };
 export default function InterestedBuyersPage() {
   return (
     <PageContainer className="max-w-5xl!">
-      <h1 className="mb-4 text-xl font-semibold">Interested buyers</h1>
+      <h1 className="market-title mb-6">Interested buyers</h1>
       <InterestedBuyers />
     </PageContainer>
   );

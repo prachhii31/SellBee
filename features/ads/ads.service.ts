@@ -30,6 +30,7 @@ const AD_POPULATE = [
 
 const SORTS: Record<AdFilters["sort"], Record<string, SortOrder>> = {
   newest: { createdAt: -1 },
+  popular: { views: -1, createdAt: -1, _id: -1 },
   price_asc: { price: 1 },
   price_desc: { price: -1 },
 
@@ -224,13 +225,13 @@ async function findOwnedAd(id: string, sellerId: string) {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Expiry for an ad posted / renewed / republished now, using the admin's setting. */
+/** Expiry for an ad posted / renewed / republished now, using the configured duration. */
 async function freshExpiry() {
   const { adExpiryDays } = await getSettings();
   return new Date(Date.now() + adExpiryDays * DAY_MS);
 }
 
-/** The admin decides how many photos an ad may have (Site settings). */
+/** Configured photo limit per listing. */
 async function checkImageLimit(images?: string[]) {
   const { maxAdImages } = await getSettings();
   if (images && images.length > maxAdImages) throw new HttpError(400, `You can add up to ${maxAdImages} photos`);

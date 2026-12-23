@@ -19,16 +19,14 @@ const GOOGLE_ERRORS: Record<string, string> = {
   google_not_configured: "Google sign-in isn't set up on this site yet.",
 };
 
-export function LoginForm({ admin = false }: { admin?: boolean }) {
+export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { setUser } = useAuth();
-  const target = safeNext(searchParams.get("next"));
-  const adminPath = /^\/admin(?:\/|$)/.test(target);
-  const next = admin ? (adminPath ? target : "/admin") : (adminPath ? "/" : target);
+  const next = safeNext(searchParams.get("next"));
   const googleError = GOOGLE_ERRORS[searchParams.get("error") ?? ""];
 
-  const submit = useAction((values: LoginInput) => api.post<PublicUser>(admin ? "/api/auth/admin-login" : "/api/auth/login", values), {
+  const submit = useAction((values: LoginInput) => api.post<PublicUser>("/api/auth/login", values), {
     success: "Welcome back!",
     onSuccess: (user) => {
       setUser(user);
@@ -47,13 +45,13 @@ export function LoginForm({ admin = false }: { admin?: boolean }) {
         <Input.Password aria-label="Password" placeholder="Password" prefix={<LockOutlined />} autoComplete="current-password" />
       </Form.Item>
       <Button type="primary" htmlType="submit" className="mx-auto! flex! min-w-44! bg-brand-dark!" loading={submit.pending}>
-        {admin ? "Log in as admin" : "Log in"}
+        Log in
       </Button>
       <Divider plain>or</Divider>
       <GoogleButton next={next} />
-      {!admin && <p className="mt-4 text-center">
+      <p className="mt-4 text-center">
         New here? <Link className="font-semibold text-brand-dark!" href={`/register?next=${encodeURIComponent(next)}`}>Create an account</Link>
-      </p>}
+      </p>
     </Form>
   );
 }

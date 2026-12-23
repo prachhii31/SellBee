@@ -90,7 +90,7 @@ export const adFiltersSchema = z.object({
   minPrice: optionalNumber,
   maxPrice: optionalNumber,
   condition: z.enum(AD_CONDITIONS).optional(),
-  sort: z.enum(["newest", "price_asc", "price_desc"]).default("newest"),
+  sort: z.enum(["newest", "popular", "price_asc", "price_desc"]).default("newest"),
   page: pageSchema,
 });
 

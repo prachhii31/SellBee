@@ -44,10 +44,10 @@ export function MyAdsList() {
       ) : (
         <ul className="flex flex-col gap-3">
           {ads.map((ad) => (
-            <li key={ad._id} className="flex flex-col gap-4 rounded-md border border-line bg-surface p-4 md:flex-row md:items-center">
+            <li key={ad._id} className="market-panel flex flex-col gap-5 p-5 md:flex-row md:items-center">
               <div className="flex min-w-0 flex-1 gap-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={ad.images[0]} alt="" className="h-20 w-28 shrink-0 rounded object-cover" />
+                <img src={ad.images[0]} alt="" className="h-28 w-36 shrink-0 rounded-2xl object-cover max-md:h-48 max-md:w-full" />
                 <div className="min-w-0">
                   <Link href={`/ads/${ad._id}`} className="font-semibold text-ink">
                     {ad.title} <Tag color={ad.status === "active" ? "green" : "default"}>{ad.status.toUpperCase()}</Tag>

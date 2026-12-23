@@ -111,11 +111,11 @@ export function Chat({ thread, offer, listing }: { listing: string | null; threa
 
   const entries = [...new Map([...history, ...(room?.messages ?? [])].map(m => [m.id, m])).values()];
   return (
-    <div className="mx-auto max-w-6xl p-3 md:p-6">
-      <h1 className="mb-4 font-sans text-3xl font-bold">Chats</h1>
-      <div className="grid overflow-hidden rounded-2xl border border-line bg-white md:grid-cols-[32%_1fr]">
+    <div className="mx-auto w-[94%] max-w-6xl py-7 md:py-10">
+      <h1 className="market-title mb-6">Chats</h1>
+      <div className="market-panel grid overflow-hidden md:grid-cols-[32%_1fr]">
         <nav aria-label="Conversations" className={`max-h-[68dvh] overflow-y-auto border-line md:border-r ${thread ? "hidden md:block" : ""}`}>
-          <h2 className="border-b border-line p-4 font-sans font-bold">{listing ? "Listing conversations" : "Inbox"}</h2>
+          <h2 className="border-b border-line bg-blue-50 p-5 text-lg font-bold text-brand-dark">{listing ? "Listing conversations" : "Inbox"}</h2>
           {listing && <Link href="/chat" className="block p-4 text-brand-dark underline">All chats</Link>}
           {inbox.error && <p role="alert" className="p-4">{inbox.error}</p>}
           {!inbox.data && !inbox.error && <p className="p-4">Loading chats...</p>}
@@ -150,7 +150,7 @@ export function Chat({ thread, offer, listing }: { listing: string | null; threa
                 {room.more && !complete && <Button loading={loadingOlder} onClick={older}>Earlier messages</Button>}
                 {!entries.length && <p className="text-center text-sm text-muted">Start a conversation about this listing.</p>}
                 {entries.map(m => (
-                  <div key={m.id} className={`w-fit max-w-[85%] rounded-2xl px-4 py-2 shadow-sm ${m.mine ? "ml-auto bg-brand-light" : "bg-white"}`}>
+                  <div key={m.id} className={`w-fit max-w-[85%] rounded-2xl px-4 py-2 shadow-sm ${m.mine ? "ml-auto rounded-br-sm bg-blue-100 text-blue-950" : "rounded-bl-sm bg-white"}`}>
                     {m.offer ? <strong>Offer · {formatPrice(m.offer)}</strong> : <p className="whitespace-pre-wrap break-words">{m.text}</p>}
                     <p className="mt-1 text-xs text-muted">{new Date(m.time).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}{m.mine && m.read && " · Read"}</p>
                   </div>

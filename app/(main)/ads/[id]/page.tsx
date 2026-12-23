@@ -18,7 +18,7 @@ import { InterestButton } from "@/features/interest/components/interest-button";
 
 export default function AdPage({ params }: PageProps<"/ads/[id]">) {
   return (
-    <PageContainer>
+    <PageContainer className="max-w-7xl!">
       <Suspense fallback={<Skeleton active paragraph={{ rows: 12 }} />}>
         <AdDetails params={params} />
       </Suspense>
@@ -67,7 +67,7 @@ async function AdDetails({ params }: { params: PageProps<"/ads/[id]">["params"] 
         <div className="flex min-w-0 flex-col gap-6">
           <Card>
             <div className="flex items-start justify-between gap-2">
-              <h1 className="text-4xl">{formatPrice(ad.price)}{ad.category.slug.startsWith("jobs-") && <small className="text-sm"> / month</small>}</h1>
+              <h1 className="text-4xl tracking-tight text-brand-dark">{formatPrice(ad.price)}{ad.category.slug.startsWith("jobs-") && <small className="text-sm"> / month</small>}</h1>
               <div className="flex items-center gap-2">
                <ShareButton
                  iconOnly
@@ -121,17 +121,17 @@ async function AdDetails({ params }: { params: PageProps<"/ads/[id]">["params"] 
             {ad.showPhoneNumber && ad.seller.phone && (
               <a
                 href={`tel:${ad.seller.phone}`}
-                className="mt-4 flex items-center justify-center gap-2 rounded-lg border-2 border-brand py-2 font-semibold text-brand"
+                className="mt-4 flex items-center justify-center gap-2 rounded-full border-2 border-brand py-2 font-semibold text-brand"
               >
                 <PhoneOutlined /> {ad.seller.phone}
               </a>
             )}
-            {isOwner && <Link href={"/chat?listing=" + ad._id} className="mt-4 block rounded-lg bg-brand-dark p-3 text-center text-white!">Buyer chats</Link>}
+            {isOwner && <Link href={"/chat?listing=" + ad._id} className="mt-4 block rounded-full bg-brand-dark p-3 text-center text-white!">Buyer chats</Link>}
             {!isOwner && ad.status === "active" && !expired && (
               <div className="mt-4 space-y-3">
                 <div className="grid grid-cols-2 gap-2 text-center text-sm font-semibold">
-                  <Link href={"/chat?ad=" + ad._id} className="rounded-lg bg-brand-dark px-2 py-3 text-white! hover:bg-blue-900">Chat with seller</Link>
-                  <Link href={"/chat?ad=" + ad._id + "&offer=1"} className="rounded-lg border border-brand-dark px-2 py-3 text-brand-dark hover:bg-brand-light">Make offer</Link>
+                  <Link href={"/chat?ad=" + ad._id} className="rounded-full bg-brand-dark px-2 py-3 text-white! hover:bg-blue-900">Chat with seller</Link>
+                  <Link href={"/chat?ad=" + ad._id + "&offer=1"} className="rounded-full border border-brand-dark px-2 py-3 text-brand-dark hover:bg-brand-light">Make offer</Link>
                 </div>
                 <InterestButton adId={ad._id} />
               </div>

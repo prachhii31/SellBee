@@ -5,7 +5,7 @@ import { useState } from "react";
 import { specifications } from "@/config/category-fields";
 import Link from "next/link";
 import Image from "next/image";
-import { CrownFilled, EnvironmentOutlined, LeftOutlined, RightOutlined, MessageOutlined, PhoneOutlined } from "@ant-design/icons";
+import { ArrowUpOutlined, CrownFilled, EnvironmentOutlined, LeftOutlined, RightOutlined, MessageOutlined, PhoneOutlined } from "@ant-design/icons";
 import { formatPrice } from "@/lib/utils";
 import { WishlistButton } from "@/features/wishlist/components/wishlist-button";
 import type { AdDTO } from "../ads.types";
@@ -34,7 +34,7 @@ export function AdCard({ ad, recent = false }: { ad: AdDTO; recent?: boolean }) 
   const featured = live && isCurrent(ad.featuredUntil);
   const elite = live && isCurrent(ad.seller?.eliteSellerUntil);
   const phone = ad.showPhoneNumber && ad.seller?.phone;
-  const action = "grid size-9 place-items-center rounded-full bg-[#004792] text-white! hover:bg-blue-900";
+  const details = "/ads/" + ad._id;
 
   const badge = ad.status === "sold" ? "Sold" : expired ? "Expired"
     : featured ? "Featured" : isNew(ad.createdAt) ? "New" : null;
@@ -43,19 +43,19 @@ export function AdCard({ ad, recent = false }: { ad: AdDTO; recent?: boolean }) 
     ? "Today" : posted.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
   return (
-    <article className={`group relative flex h-full flex-col motion-safe:hover:-translate-y-1 min-w-0 overflow-hidden border bg-white shadow-sm transition hover:shadow-md ${elite ? "rounded-md border-[#245bb5]" : "rounded-xl border-line hover:border-brand"}`}>
+    <article className="group relative flex h-full min-w-0 flex-col rounded-[32px] border border-line bg-white p-3 shadow-sm transition duration-300 hover:shadow-lg motion-safe:hover:-translate-y-1">
       <div className="flex flex-1 flex-col">
-        <div className={recent ? "relative h-32" : "relative mx-2.5 mt-2.5 aspect-[16/9]"}>
-          <div className="absolute inset-0 overflow-hidden bg-tile">
+        <div className={recent ? "relative h-32" : "relative aspect-[7/5]"}>
+          <div className="absolute inset-0 overflow-hidden rounded-[22px] bg-tile">
             {ad.images[0] ? (
-              <Image src={ad.images[current]} alt="" fill
+              <Image src={ad.images[current]} alt={ad.title} fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 420px"
-                className={`object-cover transition-transform duration-500 group-hover:scale-[1.03] ${ad.status === "sold" || expired ? "opacity-60" : ""}`}
+                className={`object-cover transition-transform duration-500 motion-safe:group-hover:scale-105 ${ad.status === "sold" || expired ? "opacity-60" : ""}`}
               />
             ) : <span className="grid h-full place-items-center text-sm text-muted">No photo</span>}
             {ad.images.length > 1 && (
               <>
-                <span aria-live="polite" className="absolute right-2 bottom-2 rounded bg-black/60 px-2 text-xs text-white">{current + 1}/{ad.images.length}</span>
+                <span aria-live="polite" className="absolute right-3 bottom-3 rounded-full bg-black/60 px-2.5 py-1 text-xs text-white">{current + 1}/{ad.images.length}</span>
                 {[-1, 1].map(step => (
                   <button key={step} type="button"
                     aria-label={step < 0 ? "Previous photo" : "Next photo"}
@@ -67,47 +67,56 @@ export function AdCard({ ad, recent = false }: { ad: AdDTO; recent?: boolean }) 
               </>
             )}
           </div>
-          {badge && (
-            <span className={`pointer-events-none absolute left-2 z-10 rounded-full px-2 py-0.5 text-xs font-semibold uppercase ${recent ? "top-full mt-2" : "-bottom-2"} ${
-              badge === "Featured" ? "bg-yellow-300 text-black" : badge === "New" ? "bg-brand-dark text-white" : "bg-ink text-white"
-            }`}>{badge}</span>
-          )}
-        </div>
-        <div className={`flex flex-1 flex-col gap-1.5 px-3 pb-3 ${recent ? "pt-8" : "pt-4"} ${featured || elite ? "border-l-[5px] border-amber-400" : ""} ${elite ? "bg-linear-to-r from-[#f5faff] to-blue-50" : ""}`}>
-          <div className="flex items-center justify-between gap-2">
-            <p className="truncate text-xl font-bold text-ink">{formatPrice(ad.price)}{ad.category?.slug.startsWith("jobs-") && " / month"}</p>
-            {elite && <time dateTime={ad.createdAt} suppressHydrationWarning className="shrink-0 text-xs text-muted uppercase">{date}</time>}
+          <div className="pointer-events-none absolute top-3 left-3 flex flex-col items-start gap-1 text-xs font-bold">
+            {badge && (
+              <span className={`rounded-full px-3 py-1.5 shadow-sm ${
+                featured ? "bg-yellow-300 text-black" : live ? "bg-brand-dark text-white" : "bg-ink text-white"
+              }`}>{badge}</span>
+            )}
+            {elite && (
+              <span className="flex items-center gap-1 rounded-full bg-blue-950 px-3 py-1.5 text-white">
+                <CrownFilled className="text-yellow-300" /> Elite
+              </span>
+            )}
           </div>
-          <Link href={`/ads/${ad._id}`} className="truncate font-medium text-ink after:absolute after:inset-0 group-hover:text-brand-dark" title={ad.title}>{ad.title}</Link>
-          <div className="flex min-h-6 gap-1 text-xs text-muted">
+        </div>
+        <div className="flex flex-1 flex-col gap-2 px-2 pt-4 pb-5">
+          <h3 className="line-clamp-2 text-[clamp(1rem,1.1vw,1.25rem)] leading-snug font-semibold wrap-anywhere text-ink group-hover:text-brand-dark">
+            {ad.title}
+          </h3>
+          <p className="text-[22px] font-bold tracking-tight text-blue-950">
+            {formatPrice(ad.price)}
+            {ad.category?.slug.startsWith("jobs-") && <span className="text-sm font-normal text-muted"> / month</span>}
+          </p>
+          <div className="flex flex-wrap gap-1.5 text-xs font-medium text-brand-dark">
             {(summary.length ? summary.map(item => item.text) : [ad.category?.name]).filter(Boolean).map((text, i) => (
-              <span key={i} className="truncate rounded bg-gray-100 px-2 py-1">{text}</span>
+              <span key={i} className="truncate rounded-full bg-brand-light px-2.5 py-1">{text}</span>
             ))}
           </div>
-          <div className={`mt-auto flex items-center gap-1 pt-1 text-xs text-muted ${elite ? "min-h-9 pr-20" : ""}`}>
+          <div className="mt-auto flex items-center gap-1 pt-1 text-xs text-muted">
             <EnvironmentOutlined />
             <span className="truncate">{[ad.location.city, ad.location.state].filter(Boolean).join(", ")}</span>
-            {!elite && <time dateTime={ad.createdAt} suppressHydrationWarning className="ml-auto shrink-0 pl-2">{date}</time>}
+            <time dateTime={ad.createdAt} suppressHydrationWarning className="ml-auto shrink-0 pl-1">{date}</time>
           </div>
         </div>
       </div>
-      {live && !elite && (
-        <Link href={chat} className="relative mx-3 mb-3 flex items-center justify-center gap-2 rounded-lg bg-brand-light py-2 text-sm font-semibold text-brand-dark hover:bg-brand-dark hover:text-white">
-          <MessageOutlined /> {owner ? "Buyer chats" : "Chat with seller"}
-        </Link>
+      {live && (
+        <div className="relative z-10 mx-1 mb-3 flex items-center gap-2">
+          <Link href={chat} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-brand-dark px-2 text-center text-sm font-semibold text-white! shadow-sm transition hover:bg-blue-900">
+            <MessageOutlined /> {owner ? "Buyer chats" : "Chat with seller"}
+          </Link>
+          {!owner && phone && (
+            <a href={`tel:${phone}`} aria-label="Call seller" className="grid size-12 shrink-0 place-items-center rounded-full border border-line text-lg text-brand-dark hover:bg-brand-light">
+              <PhoneOutlined />
+            </a>
+          )}
+        </div>
       )}
-      {elite && (
-        <>
-          <span className="pointer-events-none absolute top-0 right-0 flex items-center gap-1 bg-[#245bb5] py-1 pr-4 pl-6 text-xs font-semibold text-white [clip-path:polygon(0_0,100%_0,100%_100%,14px_100%)]">
-            <CrownFilled /> ELITE
-          </span>
-          <div className="absolute right-3 bottom-3 flex gap-2">
-            <Link className={action} href={chat} aria-label={owner ? "Buyer chats" : "Chat with seller"}><MessageOutlined /></Link>
-            {!owner && phone && <a className={action} href={`tel:${phone}`} aria-label="Call seller"><PhoneOutlined /></a>}
-          </div>
-        </>
-      )}
-      <div className={elite ? "absolute top-7 right-3" : recent ? "absolute top-2 right-2" : "absolute top-4 right-4"}>
+      <Link href={details} aria-label={`View details for ${ad.title}`}
+        className="flex items-center justify-center gap-2 border-t border-line pt-3 pb-1 text-sm font-semibold text-brand-dark after:absolute after:inset-0 after:rounded-[32px] hover:underline">
+        View details <ArrowUpOutlined rotate={45} />
+      </Link>
+      <div className="absolute top-6 right-6 z-10 rounded-full bg-white shadow-sm">
         <WishlistButton adId={ad._id} size="large" />
       </div>
     </article>

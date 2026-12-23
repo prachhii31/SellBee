@@ -56,7 +56,7 @@ export async function SavedSearches({ filters }: { filters?: unknown }) {
     );
   }
   return (
-    <section className="mb-6 rounded-xl bg-brand-light p-5">
+    <section className="mb-6 rounded-3xl border border-blue-200 bg-brand-light p-5">
       <h2 className="mb-2 font-sans text-lg font-semibold">Saved searches</h2>
       {!saved.length && <Link className="text-sm underline" href="/search">Browse ads and save a search to revisit it here.</Link>}
       {saved.map(query => {

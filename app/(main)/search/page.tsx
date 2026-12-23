@@ -47,7 +47,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
       <div className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside><AdFilters categories={categories} stats={stats} /></aside>
         <section className="min-w-0">
-          <h1 className="mb-3 text-2xl font-semibold">
+          <h1 className="market-title mb-3">
             {child?.name ?? parent?.name ?? "All ads"}
             {filters.q && " matching “" + filters.q + "”"}
             {location && " in " + location}
@@ -63,8 +63,8 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
           <SavedSearches filters={filters} />
           <SearchControls />
           {featured.length > 0 && (
-            <div className="mb-6 rounded-md border border-brand/30 bg-brand-light p-4">
-              <p className="mb-3 text-xs font-medium tracking-[0.12em] text-ink uppercase">Featured</p>
+            <div className="mb-6 rounded-[30px] border border-blue-200 bg-blue-100/60 p-3 sm:p-5">
+              <p className="mb-3 text-sm font-bold tracking-[0.16em] text-brand-dark uppercase">Featured</p>
               <AdGrid compact ads={featured} />
             </div>
           )}

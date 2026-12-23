@@ -4,9 +4,9 @@ import styles from "./auth.module.css";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
-    <main className="flex flex-1 items-center justify-center bg-[#f2f6fc] px-3 py-6 md:py-12">
+    <main className="flex flex-1 items-center justify-center bg-linear-to-br from-blue-100 via-blue-50 to-white px-3 py-6 md:py-12">
       <div className={styles.card}>
-        <aside className={styles.welcome}>
+        <aside className={styles.welcome + " market-band"}>
           <div className="rounded-full bg-white px-6 py-3 shadow-sm">
             <BeezoLogo />
           </div>

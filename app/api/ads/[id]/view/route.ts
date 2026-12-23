@@ -14,7 +14,11 @@ export const POST = apiHandler({}, async ({ params, userId }) => {
 
   if (!jar.has(key)) {
     await incrementAdViews(params.id, userId);
-    jar.set(key, "1", { maxAge: ONE_DAY, httpOnly: true, sameSite: "lax", path: "/" });
   }
+  // Preserve the daily counting window while updating the viewing order.
+  const previous = jar.get(key)?.value.split(".")[0];
+  const now = Date.now();
+  const first = previous && /^\d{13}$/.test(previous) ? Number(previous) : now;
+  jar.set(key, first + "." + now, { expires: new Date(first + ONE_DAY * 1000), httpOnly: true, sameSite: "lax", path: "/" });
   return getAdStats(params.id);
 });

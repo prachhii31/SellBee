@@ -1,3 +1,4 @@
+import { AppBanner } from "./app-banner";
 import Link from "next/link";
 import { APP_NAME } from "@/config/constants";
 import { FooterSocial } from "./footer-social";
@@ -15,7 +16,6 @@ const columns = [
       { href: "/help#about", label: "About us" },
       { href: "/help#buying", label: "How to buy" },
       { href: "/help#selling", label: "How to sell" },
-      { href: "/help#sitemap", label: "Sitemap" },
     ],
   },
   {
@@ -32,6 +32,7 @@ const columns = [
 export function Footer() {
   return (
     <footer className="mt-auto border-t border-line bg-surface text-ink">
+      <AppBanner />
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-7 px-4 py-9 sm:grid-cols-3 lg:grid-cols-5">
         {columns.map(({ title, links }) => (
           <nav key={title} aria-label={title}>
@@ -48,18 +49,17 @@ export function Footer() {
         <div className="col-span-2 lg:col-span-1"><FooterSocial /></div>
       </div>
 
-      <div className="bg-[#064985] text-white [&_*]:text-white!">
+      <div className="bg-[#045787] text-white [&_*]:text-white!">
         <div className="mx-auto max-w-7xl px-4">
           <div className="flex justify-center py-6 text-center">
             <Link href="/" className="w-fit">
               <span className="block text-2xl font-medium uppercase tracking-[0.26em]">{APP_NAME}</span>
-              <span className="mt-1 block text-xs">Buy and sell near you.</span>
+              <span className="mt-1 block text-xs">Buy. Sell. Love.</span>
             </Link>
           </div>
           <div className="flex flex-wrap justify-between gap-4 border-t border-white/25 py-5 text-xs">
             <nav aria-label="Quick links" className="flex flex-wrap gap-4">
               <Link href="/help" className="hover:underline">Help</Link>
-              <Link href="/help#sitemap" className="hover:underline">Sitemap</Link>
               <Link href="/login" className="hover:underline">Login</Link>
               <Link href="/register" className="hover:underline">Create account</Link>
             </nav>

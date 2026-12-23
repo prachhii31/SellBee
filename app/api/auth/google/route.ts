@@ -12,7 +12,9 @@ import {
 
 /** GET /api/auth/google?next=/my-ads → step 1: send the user to Google. */
 export async function GET(req: NextRequest) {
-  if (!isGoogleConfigured()) redirect("/login?error=google_not_configured");
+  const next = safeNext(req.nextUrl.searchParams.get("next"));
+  const portal = /^\/admin(?:\/|$)/.test(next) ? "/admin-login" : "/login";
+  if (!isGoogleConfigured()) redirect(portal + "?error=google_not_configured");
 
   const state = randomBytes(16).toString("hex");
   const store = await cookies();
@@ -24,7 +26,7 @@ export async function GET(req: NextRequest) {
     maxAge: 10 * 60, // 10 minutes is plenty to pick an account
   };
   store.set(GOOGLE_STATE_COOKIE, state, options);
-  store.set(GOOGLE_NEXT_COOKIE, safeNext(req.nextUrl.searchParams.get("next")), options);
+  store.set(GOOGLE_NEXT_COOKIE, next, options);
 
   redirect(getGoogleAuthUrl(req.nextUrl.origin, state));
 }

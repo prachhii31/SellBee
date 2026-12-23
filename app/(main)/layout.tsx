@@ -10,9 +10,9 @@ export default async function MainLayout({ children }: LayoutProps<"/">) {
   const closed = settings.maintenanceMode && !isAdmin;
 
   return (
-    <>
+    <div className="marketplace-layout flex flex-1 flex-col">
       {settings.announcement && (
-        <div className="bg-ink px-4 py-2 text-center text-sm text-white">{settings.announcement}</div>
+        <div className="bg-brand px-4 py-2 text-center text-sm text-white">{settings.announcement}</div>
       )}
       {isAdmin && (
         <div className="bg-yellow-300 px-4 py-1 text-center text-sm text-black">
@@ -32,6 +32,6 @@ export default async function MainLayout({ children }: LayoutProps<"/">) {
         )}
       </main>
       <Footer />
-    </>
+    </div>
   );
 }

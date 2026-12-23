@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge, Button, Empty, Popover, Spin } from "antd";
-import { BellOutlined, CheckCircleOutlined, HeartOutlined } from "@ant-design/icons";
+import { BellOutlined, CheckCircleOutlined, EnvironmentOutlined, HeartOutlined } from "@ant-design/icons";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { api } from "@/lib/api";
@@ -16,6 +16,7 @@ const POLL_MS = 30_000; // check for new notifications every 30 seconds
 const ICONS = {
   wishlist: <HeartOutlined className="text-red-500" />,
   sold: <CheckCircleOutlined className="text-green-600" />,
+  interest: <EnvironmentOutlined className="text-blue-600" />,
 };
 
 function message(n: NotificationDTO) {
@@ -26,6 +27,8 @@ function message(n: NotificationDTO) {
       return <>{who} saved your ad {ad}</>;
     case "sold":
       return <>{ad} from your wishlist was marked sold</>;
+    case "interest":
+      return <>{who} is interested in {ad} and shared a meetup location</>;
   }
 }
 
@@ -75,7 +78,8 @@ export function NotificationBell() {
       });
       api.post("/api/notifications/read", { id: n._id }).catch(() => {});
     }
-    if (n.ad) router.push(`/ads/${n.ad._id}`);
+    if (n.type === "interest") router.push("/dashboard/seller/interested");
+    else if (n.ad) router.push(`/ads/${n.ad._id}`);
   };
 
   const content = (

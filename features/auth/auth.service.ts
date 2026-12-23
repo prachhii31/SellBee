@@ -43,9 +43,10 @@ export async function register(input: RegisterInput) {
   return toPublicUser(user);
 }
 
-export async function login(input: LoginInput) {
+export async function login(input: LoginInput, admin = false) {
   await connectDB();
   const user = await User.findOne({ email: input.email }).select("+password");
+  if ((user?.role === "admin") !== admin) throw new HttpError(401, "Invalid email or password");
   if (user && !user.password) {
     throw new HttpError(400, 'This account uses Google sign-in. Click "Continue with Google"');
   }
@@ -116,17 +117,18 @@ export async function getSellerProfile(id: string): Promise<SellerProfile | null
  * 2. Same (Google-verified) email as an existing account → link Google to it.
  * 3. Otherwise → create a new account (no password).
  */
-export async function loginWithGoogle(profile: GoogleProfile) {
+export async function loginWithGoogle(profile: GoogleProfile, admin = false) {
   await connectDB();
   let user = await User.findOne({ googleId: profile.sub });
 
   if (!user && profile.email_verified) {
     user = await User.findOne({ email: profile.email.toLowerCase() });
-    if (user) {
+  }
+  if ((user?.role === "admin") !== admin) throw new HttpError(403, "Incorrect sign-in portal");
+  if (user && user.googleId !== profile.sub) {
       user.googleId = profile.sub;
       user.avatar ??= profile.picture; // keep a photo they already chose
       await user.save();
-    }
   }
   if (!user) {
     if (!profile.email_verified) throw new HttpError(400, "Your Google email is not verified");

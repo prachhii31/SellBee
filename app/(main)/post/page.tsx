@@ -1,25 +1,32 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { connection } from "next/server";
-import { Skeleton } from "antd";
+import { redirect } from "next/navigation";
 import { PageContainer } from "@/components/ui/page-container";
 import { AdForm } from "@/features/ads/components/ad-form";
+import { PostCategoryPicker } from "@/features/ads/components/post-category-picker";
+import { getCurrentUser } from "@/features/auth/auth.service";
 import { listCategories } from "@/features/categories/categories.service";
 
-export const metadata: Metadata = { title: "Post an ad" };
+export const metadata: Metadata = { title: "Post Ad" };
 
-// Signed-out visitors are redirected to /login by proxy.ts.
-export default function PostAdPage() {
+export default async function PostAdPage({ searchParams }: PageProps<"/post">) {
+  const [{ category }, categories] = await Promise.all([searchParams, listCategories()]);
+  const selected = categories.flatMap(c => c.children).find(child => child._id === category);
+
+  if (!selected) {
+    return (
+      <PageContainer className="max-w-5xl!">
+        <PostCategoryPicker categories={categories} />
+      </PageContainer>
+    );
+  }
+
+  if (!(await getCurrentUser())) {
+    redirect("/login?next=" + encodeURIComponent("/post?category=" + selected._id));
+  }
+
   return (
     <PageContainer className="max-w-3xl!">
-      <Suspense fallback={<Skeleton active paragraph={{ rows: 14 }} />}>
-        <PostAdForm />
-      </Suspense>
+      <AdForm key={selected._id} categories={categories} initialCategory={selected._id} />
     </PageContainer>
   );
-}
-
-async function PostAdForm() {
-  await connection();
-  return <AdForm categories={await listCategories()} />;
 }

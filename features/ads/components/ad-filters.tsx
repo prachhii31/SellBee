@@ -122,8 +122,8 @@ function FilterPanel({ categories, stats, close }: Props & { close: () => void }
         {parent && <div className="mt-3 grid gap-1">
           {[parent, ...parent.children].map(item => (
             <button key={item.slug} type="button" onClick={() => chooseCategory(item.slug)}
-              className={"flex cursor-pointer justify-between gap-1 rounded px-2 py-1 text-left hover:bg-black/5 " +
-                (slug === item.slug ? "bg-black/5 font-semibold" : "")}>
+              className={"flex cursor-pointer justify-between gap-1 rounded px-2 py-1 text-left hover:bg-brand-light " +
+                (slug === item.slug ? "bg-brand-light font-semibold" : "")}>
               {item === parent ? "All " + parent.name : item.name}
               <span className="text-muted">{item === parent
                 ? [parent, ...parent.children].reduce((sum, c) => sum + (counts.get(c._id) ?? 0), 0)

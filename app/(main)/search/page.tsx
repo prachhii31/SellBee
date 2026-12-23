@@ -1,3 +1,4 @@
+import { SavedSearches } from "@/features/wishlist/components/saved-searches";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -7,7 +8,7 @@ import { AdFilters, SearchControls } from "@/features/ads/components/ad-filters"
 import { AdGrid } from "@/features/ads/components/ad-grid";
 import { AdPagination } from "@/features/ads/components/ad-pagination";
 import { adFiltersSchema } from "@/features/ads/ads.schema";
-import { listAds, searchStats } from "@/features/ads/ads.service";
+import { listAds, listFeaturedAds, searchStats } from "@/features/ads/ads.service";
 import { listCategories } from "@/features/categories/categories.service";
 import { formatPrice } from "@/lib/utils";
 
@@ -27,8 +28,10 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
   const parsed = adFiltersSchema.safeParse(await searchParams);
   if (!parsed.success) return <p>Invalid filters. <Link className="underline" href="/search">Clear filters</Link></p>;
   const filters = parsed.data;
-  const [categories, result, stats] = await Promise.all([
+  const [categories, result, stats, featured] = await Promise.all([
     listCategories(), listAds(filters), searchStats(filters),
+    // Featured strip only on the first page, matching the same filters.
+    filters.page === 1 ? listFeaturedAds(filters, 3) : Promise.resolve([]),
   ]);
   const parent = categories.find(c => c.slug === filters.category || c.children.some(s => s.slug === filters.category));
   const child = parent?.children.find(s => s.slug === filters.category);
@@ -57,7 +60,14 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
               <span>Average · {formatPrice(Math.round(prices.average))}</span>
             </div>
           )}
+          <SavedSearches filters={filters} />
           <SearchControls />
+          {featured.length > 0 && (
+            <div className="mb-6 rounded-md border border-brand/30 bg-brand-light p-4">
+              <p className="mb-3 text-xs font-medium tracking-[0.12em] text-ink uppercase">Featured</p>
+              <AdGrid compact ads={featured} />
+            </div>
+          )}
           <AdGrid compact ads={result.items} empty="No ads match your filters" />
           <AdPagination page={result.page} total={result.total} pageSize={result.pageSize} />
         </section>

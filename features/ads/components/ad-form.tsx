@@ -14,12 +14,13 @@ import type { CategoryDTO } from "@/features/categories/categories.types";
 import type { CreateAdInput } from "../ads.schema";
 import type { AdDTO } from "../ads.types";
 import { categoryFields as getFields, fields, requiredField, unit, type Field } from "@/config/category-fields";
-import { bikeCatalogue } from "@/config/bike-brands";
+import { suggestions } from "@/config/suggestions";
 
 type FormValues = Omit<CreateAdInput, "images">;
 
 type Props = {
   categories: CategoryDTO[];
+  initialCategory?: string;
   /** Pass an existing ad to switch the form into edit mode. */
   ad?: AdDTO;
 };
@@ -28,7 +29,7 @@ function imageUrl(file: UploadFile): string | undefined {
   return file.url ?? (file.response as { data?: { url: string } } | undefined)?.data?.url;
 }
 
-export function AdForm({ categories, ad }: Props) {
+export function AdForm({ categories, ad, initialCategory }: Props) {
   const router = useRouter();
   const { message } = App.useApp();
   const [fileList, setFileList] = useState<UploadFile[]>(
@@ -58,9 +59,6 @@ export function AdForm({ categories, ad }: Props) {
 
   const categoryFields = getFields(categorySlug);
   const bike = categorySlug.startsWith("bikes-");
-  const catalogue = bikeCatalogue(categorySlug);
-  const availableModels = selectedBrand && Object.hasOwn(catalogue, selectedBrand)
-    ? catalogue[selectedBrand] : [];
 
   function attributeInput(key: Field) {
     const field = fields[key];
@@ -74,12 +72,12 @@ export function AdForm({ categories, ad }: Props) {
       const choices = bike && key === "fuel" ? ["Petrol", "Electric", "Other"] : field.choices;
       return <Select allowClear placeholder="Select an option" options={choices.map(value => ({ value }))} />;
     }
-    if (bike && categoryFields.includes("model") && (key === "brand" || key === "model")) {
+    const options = suggestions(categorySlug, key, selectedBrand);
+    if (options.length > 0) {
       return <AutoComplete
-        placeholder={key === "brand" ? "Select or enter brand" : "Select or enter model"}
-        disabled={key === "model" && !selectedBrand}
+        placeholder={"Select or enter " + field.label.toLowerCase()}
         onChange={key === "brand" ? () => form.setFieldValue(["attributes", "model"], "") : undefined}
-        options={(key === "brand" ? Object.keys(catalogue) : availableModels).map(value => ({ value }))}
+        options={options.map(value => ({ value }))}
         showSearch={{ filterOption: (text, option) => String(option?.value).toLowerCase().includes(text.toLowerCase()) }}
       />;
     }
@@ -171,7 +169,7 @@ export function AdForm({ categories, ad }: Props) {
               location: ad.location,
               attributes: ad.attributes,
             }
-            : { condition: "used" }
+            : { condition: "used", category: initialCategory }
         }
       >
         <Form.Item name="category" label="Category" rules={[{ required: true, message: "Choose a subcategory" }]}>

@@ -1,0 +1,77 @@
+.card {
+  display: grid;
+  width: min(100%, 480px);
+  overflow: hidden;
+  background: white;
+  border-radius: 24px;
+  box-shadow: 0 18px 65px #0b4aa220;
+}
+
+.welcome {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(155deg, #0b4aa2, #2563eb);
+  color: white;
+  text-align: center;
+  padding: 20px;
+  border-bottom-right-radius: 70px;
+}
+
+.welcome p,
+.welcome a,
+.welcome a:hover,
+.panel a[aria-current="page"],
+.panel :global(.ant-btn-primary) {
+  color: #fff;
+}
+
+.panel {
+  min-width: 0;
+  padding: 32px clamp(18px, 5vw, 52px);
+  align-self: center;
+}
+
+.panel :global(.ant-input-affix-wrapper) {
+  background: #eaf2ff;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 10px 18px;
+  gap: 8px;
+  color: #1d4fd8;
+}
+
+.panel :global(.ant-input-affix-wrapper):focus-within {
+  border-color: #0b4aa2;
+}
+
+.panel input::placeholder {
+  color: #5b6475;
+}
+
+.panel :global(.ant-btn) {
+  border-radius: 999px;
+}
+
+@media (min-width: 768px) {
+  .card {
+    width: min(100%, 940px);
+    grid-template-columns: 47% 53%;
+    min-height: 560px;
+    background: radial-gradient(ellipse 130px 145px at calc(100% - 130px) 145px, white 99%, transparent 100%) top right / 130px 145px no-repeat,
+      linear-gradient(#2563eb, #1d4fd8) top right / 130px 145px no-repeat, white;
+  }
+
+  .welcome {
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 64px 36px 44px;
+    border-radius: 0 49% 0 42%;
+    background: radial-gradient(ellipse at 36% 41%, transparent 65%, #0b4aa233 65.3%),
+      linear-gradient(155deg, #0b4aa2, #2563eb);
+  }
+
+  .panel {
+    padding: 64px clamp(32px, 5vw, 64px) 44px;
+  }
+}

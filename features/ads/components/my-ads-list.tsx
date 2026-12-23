@@ -9,18 +9,22 @@ import {
   DeleteOutlined,
   EditOutlined,
   EyeOutlined,
+  MessageOutlined,
   RedoOutlined,
 } from "@ant-design/icons";
 import { LinkButton } from "@/components/ui/link-button";
 import { useAction } from "@/hooks/use-action";
 import { formatPrice, timeAgo } from "@/lib/utils";
 import type { AdStatus } from "../ads.types";
-import { canRenew } from "../ads.utils";
+import { canRenew, isExpired } from "../ads.utils";
 import { useMyAds } from "../hooks/use-my-ads";
 import { AdExpiryBadge } from "./ad-expiry-badge";
+import { BoostButton } from "@/features/payments/components/boost-button";
+
+const isFeatured = (until?: string | null) => !!until && new Date(until) > new Date();
 
 export function MyAdsList() {
-  const { ads, loading, error, setStatus, renew, remove } = useMyAds();
+  const { ads, loading, error, setStatus, renew, markBoosted, remove } = useMyAds();
   const changeStatus = useAction((id: string, status: AdStatus) => setStatus(id, status), {
     success: () => "Ad updated",
   });
@@ -47,6 +51,7 @@ export function MyAdsList() {
                 <div className="min-w-0">
                   <Link href={`/ads/${ad._id}`} className="font-semibold text-ink">
                     {ad.title} <Tag color={ad.status === "active" ? "green" : "default"}>{ad.status.toUpperCase()}</Tag>
+                    {isFeatured(ad.featuredUntil) && <Tag color="gold">FEATURED</Tag>}
                   </Link>
                   <div className="mt-1 flex flex-wrap gap-x-4 text-gray-500">
                 <Typography.Text strong>{formatPrice(ad.price)}</Typography.Text>
@@ -54,6 +59,9 @@ export function MyAdsList() {
                   <EyeOutlined /> {ad.views} views
                 </span>
                 <span>Posted {timeAgo(ad.createdAt)}</span>
+                {isFeatured(ad.featuredUntil) && (
+                  <span>Featured until {new Date(ad.featuredUntil!).toLocaleDateString("en-IN")}</span>
+                )}
                 {ad.status === "active" && (
                   <span className="flex items-center gap-2">
                     <AdExpiryBadge expiresAt={ad.expiresAt} />
@@ -75,9 +83,17 @@ export function MyAdsList() {
               </div>
 
               <div className="flex flex-wrap gap-2">
+                <LinkButton href={"/chat?listing=" + ad._id} icon={<MessageOutlined />}>Buyer chats</LinkButton>
                 <LinkButton href={`/ads/${ad._id}/edit`} icon={<EditOutlined />}>
                   Edit
                 </LinkButton>
+                {ad.status === "active" && !isExpired(ad.expiresAt) && (
+                  <BoostButton
+                    adId={ad._id}
+                    label={isFeatured(ad.featuredUntil) ? "Extend boost" : "Boost"}
+                    onBoosted={(featuredUntil) => markBoosted(ad._id, featuredUntil)}
+                  />
+                )}
                 <ShareButton path={`/ads/${ad._id}`} title={ad.title} text={formatPrice(ad.price)} />
                 {ad.status === "active" ? (
                   <Button icon={<CheckOutlined />} onClick={() => changeStatus.run(ad._id, "sold")}>

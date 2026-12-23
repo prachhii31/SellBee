@@ -16,7 +16,7 @@ export default function ProfilePage() {
         <Card title="Profile details">
           <ProfileForm />
         </Card>
-        <Card title="Change password">
+        <Card id="settings" className="scroll-mt-56" title="Change password">
           <ChangePasswordForm />
         </Card>
       </div>

@@ -6,35 +6,71 @@
 /* Keep in sync with config/theme.ts */
 @theme inline {
   --font-sans: var(--font-geist-sans);
-  --font-serif: var(--font-serif-display);
+  --font-serif: var(--font-geist-sans);
 
-  --color-brand: #151515;
-  --color-brand-hover: #3a3a3a;
-  --color-brand-light: #e8e4dc;
-  --color-brand-dark: #151515;
-  --color-accent: #151515;
-  --color-accent-light: #e8e4dc;
-  --color-ink: #151515;
-  --color-page: #f4f1eb;
-  --color-surface: #fbfaf7;
-  --color-tile: #e8e4dc;
-  --color-line: #dad5cb;
-  --color-muted: #6f6a61;
+  --text-xs: 0.6875rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.25rem;
+  --text-3xl: 1.5rem;
+  --text-4xl: 1.875rem;
+  --text-5xl: 2.25rem;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+
+  --color-brand: #2563eb;
+  --color-brand-hover: #1d4fd8;
+  --color-brand-light: #eaf2ff;
+  --color-brand-dark: #0b4aa2;
+  --color-accent: #2563eb;
+  --color-accent-light: #eaf2ff;
+  --color-ink: #16191f;
+  --color-page: #ffffff;
+  --color-surface: #ffffff;
+  --color-tile: #f2f6fc;
+  --color-line: #d6dde8;
+  --color-muted: #5b6475;
   --color-danger: #c8372d;
 }
 
 /* Inside a layer so Tailwind text-* classes on links can override it. */
 @layer base {
+  body {
+    @apply text-base font-normal;
+  }
+
+  body:has(.marketplace-home) {
+    padding: clamp(6px, 1.6vw, 24px) clamp(6px, 2.6vw, 40px);
+    background:
+      radial-gradient(ellipse at 90% 5%, #bcd4fb, transparent 44%),
+      radial-gradient(ellipse at 0% 75%, #cfe0fc, transparent 48%),
+      #eef4fe;
+    background-attachment: fixed;
+  }
+
+  .marketplace-layout:has(.marketplace-home) {
+    overflow: clip;
+    background: white;
+    border: 1px solid #c9daf5;
+    border-radius: clamp(14px, 2vw, 30px);
+    box-shadow: 0 8px 32px rgb(11 74 162 / 10%);
+  }
+
   a {
     color: inherit;
   }
 
-  /* Editorial serif headings everywhere */
+  /* Headings use the same sans as body text */
   h1,
   h2,
   h3 {
-    font-family: var(--font-serif-display), Georgia, serif;
-    font-weight: 400;
-    letter-spacing: -0.01em;
+    font-family: var(--font-geist-sans), sans-serif;
+    font-weight: 700;
+    letter-spacing: 0;
   }
 }

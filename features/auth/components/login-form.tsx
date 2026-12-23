@@ -19,14 +19,16 @@ const GOOGLE_ERRORS: Record<string, string> = {
   google_not_configured: "Google sign-in isn't set up on this site yet.",
 };
 
-export function LoginForm() {
+export function LoginForm({ admin = false }: { admin?: boolean }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { setUser } = useAuth();
-  const next = safeNext(searchParams.get("next"));
+  const target = safeNext(searchParams.get("next"));
+  const adminPath = /^\/admin(?:\/|$)/.test(target);
+  const next = admin ? (adminPath ? target : "/admin") : (adminPath ? "/" : target);
   const googleError = GOOGLE_ERRORS[searchParams.get("error") ?? ""];
 
-  const submit = useAction((values: LoginInput) => api.post<PublicUser>("/api/auth/login", values), {
+  const submit = useAction((values: LoginInput) => api.post<PublicUser>(admin ? "/api/auth/admin-login" : "/api/auth/login", values), {
     success: "Welcome back!",
     onSuccess: (user) => {
       setUser(user);
@@ -38,20 +40,20 @@ export function LoginForm() {
   return (
     <Form<LoginInput> layout="vertical" size="large" onFinish={submit.run} requiredMark={false}>
       {googleError && <Alert className="mb-4" type="error" showIcon title={googleError} />}
-      <GoogleButton next={next} />
-      <Divider plain>or</Divider>
-      <Form.Item name="email" label="Email" rules={[{ required: true, type: "email", message: "Enter a valid email" }]}>
-        <Input prefix={<MailOutlined />} autoComplete="email" />
+      <Form.Item name="email" rules={[{ required: true, type: "email", message: "Enter a valid email" }]}>
+        <Input aria-label="Email" placeholder="Email address" prefix={<MailOutlined />} autoComplete="email" />
       </Form.Item>
-      <Form.Item name="password" label="Password" rules={[{ required: true, message: "Enter your password" }]}>
-        <Input.Password prefix={<LockOutlined />} autoComplete="current-password" />
+      <Form.Item name="password" rules={[{ required: true, message: "Enter your password" }]}>
+        <Input.Password aria-label="Password" placeholder="Password" prefix={<LockOutlined />} autoComplete="current-password" />
       </Form.Item>
-      <Button type="primary" htmlType="submit" block loading={submit.pending}>
-        Login
+      <Button type="primary" htmlType="submit" className="mx-auto! flex! min-w-44! bg-brand-dark!" loading={submit.pending}>
+        {admin ? "Log in as admin" : "Log in"}
       </Button>
-      <p className="mt-4 text-center">
-        New here? <Link href={`/register?next=${encodeURIComponent(next)}`}>Create an account</Link>
-      </p>
+      <Divider plain>or</Divider>
+      <GoogleButton next={next} />
+      {!admin && <p className="mt-4 text-center">
+        New here? <Link className="font-semibold text-brand-dark!" href={`/register?next=${encodeURIComponent(next)}`}>Create an account</Link>
+      </p>}
     </Form>
   );
 }

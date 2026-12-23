@@ -13,9 +13,12 @@ export default function MyAdsPage() {
       <PageHeader
         title="My ads"
         extra={
+          <div className="flex flex-wrap gap-2">
+          <LinkButton href="/my-ads/interested">Interested buyers</LinkButton>
           <LinkButton href="/post" type="primary" icon={<PlusOutlined />}>
             Post new ad
           </LinkButton>
+          </div>
         }
       />
       <MyAdsList />

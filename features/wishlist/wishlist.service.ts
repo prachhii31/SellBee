@@ -24,7 +24,7 @@ export async function listWishlistAds(userId: string): Promise<AdDTO[]> {
       path: "ad",
       populate: [
         { path: "category", select: "name slug" },
-        { path: "seller", select: "name avatar createdAt" },
+        { path: "seller", select: "name avatar createdAt eliteSellerUntil" },
       ],
     })
     .lean();

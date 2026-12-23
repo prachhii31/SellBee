@@ -1,4 +1,4 @@
-export const NOTIFICATION_TYPES = ["wishlist", "sold"] as const;
+export const NOTIFICATION_TYPES = ["wishlist", "sold", "interest"] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
 /** Notification as sent to the browser. `actor`/`ad` are null if that user/ad was deleted. */

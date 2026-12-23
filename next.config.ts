@@ -4,11 +4,11 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
-  // Old account pages now live inside the buyer/seller dashboards.
   async redirects() {
     return [
-      { source: "/my-ads", destination: "/dashboard/seller/ads", permanent: false },
-      { source: "/wishlist", destination: "/dashboard/buyer/saved", permanent: false },
+      { source: "/dashboard/buyer/:path*", destination: "/wishlist", permanent: false },
+      { source: "/dashboard/seller/interested", destination: "/my-ads/interested", permanent: false },
+      { source: "/dashboard/seller/:path*", destination: "/my-ads", permanent: false },
     ];
   },
   images: {

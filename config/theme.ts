@@ -1,19 +1,16 @@
-/**
- * SellBee colour palette: warm cream paper, black ink, hairline borders (editorial / boutique look).
- * Keep in sync with the --color-* variables in app/globals.css.
- */
+// Keep in sync with app/globals.css.
 export const theme = {
-  primary: "#151515",      // black: main buttons
-  primaryHover: "#3a3a3a",
-  primaryLight: "#e8e4dc", // beige: tiles, soft highlights
-  linkText: "#151515",     // links are black, underlined on hover
-  ink: "#151515",          // text
-  bg: "#f4f1eb",           // cream page background
-  surface: "#fbfaf7",      // cards, inputs, menus
-  tile: "#e8e4dc",         // photo tiles
-  border: "#dad5cb",       // hairlines
-  textMuted: "#6f6a61",
-  success: "#2f7d4f",
-  danger: "#c8372d",       // also used for "+18%"-style accents
+  primary: "#2563eb",
+  primaryHover: "#1d4fd8",
+  primaryLight: "#eaf2ff",
+  linkText: "#0b4aa2",
+  ink: "#16191f",
+  bg: "#ffffff",
+  surface: "#ffffff",
+  tile: "#f2f6fc",
+  border: "#d6dde8",
+  textMuted: "#5b6475",
+  success: "#178a63",
+  danger: "#c8372d",
   heart: "#c8372d",
 };

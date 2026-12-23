@@ -23,10 +23,13 @@ export function useMyAds() {
     update(id, { expiresAt });
   };
 
+  /** After a successful boost payment, show the new featured end date. */
+  const markBoosted = (id: string, featuredUntil: string | null) => update(id, { featuredUntil });
+
   const remove = async (id: string) => {
     await api.delete(`/api/ads/${id}`);
     setData((ads) => ads.filter((a) => a._id !== id));
   };
 
-  return { ads: data ?? [], loading, error, setStatus, renew, remove };
+  return { ads: data ?? [], loading, error, setStatus, renew, markBoosted, remove };
 }

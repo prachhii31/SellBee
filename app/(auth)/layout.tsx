@@ -1,13 +1,31 @@
 import Link from "next/link";
-import { APP_NAME } from "@/config/constants";
+import { BeezoLogo } from "@/components/layout/beezo-logo";
+import styles from "./auth.module.css";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-8 px-4 py-12">
-      <Link href="/" className="text-3xl font-light tracking-[0.3em] text-ink uppercase">
-        {APP_NAME}
-      </Link>
-      <div className="w-full max-w-md rounded-md border border-line bg-surface p-8">{children}</div>
+    <main className="flex flex-1 items-center justify-center bg-[#f2f6fc] px-3 py-6 md:py-12">
+      <div className={styles.card}>
+        <aside className={styles.welcome}>
+          <div className="rounded-full bg-white px-6 py-3 shadow-sm">
+            <BeezoLogo />
+          </div>
+          <div className="hidden md:block">
+            <p className="text-4xl font-semibold tracking-tight">Welcome back!</p>
+            <p className="mx-auto mt-3 max-w-60 text-sm leading-relaxed">
+              Find local deals, save your favourites and manage your listings.
+            </p>
+            <Link href="/search" className="mt-9 inline-block rounded-full border border-white/70 px-10 py-3 text-sm font-medium hover:bg-white/15">
+              Browse listings
+            </Link>
+          </div>
+          <div className="hidden gap-5 text-sm md:flex">
+            <Link href="/" className="hover:underline">Home</Link>
+            <Link href="/help" className="hover:underline">Help</Link>
+          </div>
+        </aside>
+        <div className={styles.panel}>{children}</div>
+      </div>
     </main>
   );
 }

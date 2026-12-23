@@ -5,18 +5,14 @@ import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { Menu, type MenuProps } from "antd";
 import {
-  AppstoreOutlined, DashboardOutlined, HeartOutlined, HistoryOutlined, LogoutOutlined, PlusOutlined,
-  ProfileOutlined, SearchOutlined, SettingOutlined, ShopOutlined, ShoppingOutlined, SwapOutlined,
-  TeamOutlined, UserOutlined,
+  AppstoreOutlined, DashboardOutlined, HistoryOutlined, LogoutOutlined,
+  SettingOutlined, ShopOutlined, TeamOutlined,
 } from "@ant-design/icons";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 
 type NavLink = { href: string; label: string; icon: ReactNode };
 type NavSection = { label?: string; links: NavLink[] };
-type Variant = "admin" | "seller" | "buyer";
-
-const NAV: Record<Variant, { title: string; sections: NavSection[] }> = {
-  admin: {
+const NAV: { title: string; sections: NavSection[] } = {
     title: "Admin dashboard",
     sections: [
       { links: [{ href: "/admin", label: "Overview", icon: <DashboardOutlined /> }] },
@@ -37,44 +33,15 @@ const NAV: Record<Variant, { title: string; sections: NavSection[] }> = {
         ],
       },
     ],
-  },
-  seller: {
-    title: "Seller dashboard",
-    sections: [
-      {
-        links: [
-          { href: "/dashboard/seller", label: "Overview", icon: <DashboardOutlined /> },
-          { href: "/dashboard/seller/ads", label: "My ads", icon: <ProfileOutlined /> },
-          { href: "/post", label: "Post new ad", icon: <PlusOutlined /> },
-          { href: "/profile", label: "Profile", icon: <UserOutlined /> },
-          { href: "/dashboard/buyer", label: "Switch to buying", icon: <SwapOutlined /> },
-        ],
-      },
-    ],
-  },
-  buyer: {
-    title: "Buyer dashboard",
-    sections: [
-      {
-        links: [
-          { href: "/dashboard/buyer", label: "Overview", icon: <DashboardOutlined /> },
-          { href: "/dashboard/buyer/saved", label: "Saved ads", icon: <HeartOutlined /> },
-          { href: "/search", label: "Browse ads", icon: <SearchOutlined /> },
-          { href: "/profile", label: "Profile", icon: <UserOutlined /> },
-          { href: "/dashboard/seller", label: "Switch to selling", icon: <SwapOutlined /> },
-        ],
-      },
-    ],
-  },
 };
 
 const toItem = (l: NavLink) => ({ key: l.href, icon: l.icon, label: <Link href={l.href}>{l.label}</Link> });
 
-export function DashboardShell({ variant, name, children }: { variant: Variant; name: string; children: ReactNode }) {
+export function DashboardShell({ name, children }: { name: string; children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { logout } = useAuth();
-  const { title, sections } = NAV[variant];
+  const { title, sections } = NAV;
   const links = sections.flatMap((s) => s.links);
 
   // Sections with a label become titled groups in the sidebar.
@@ -92,7 +59,7 @@ export function DashboardShell({ variant, name, children }: { variant: Variant; 
     <div className="mx-auto w-full max-w-7xl px-4 py-6">
       <div className="mb-4 flex items-center justify-between rounded-lg bg-brand px-5 py-3 text-white">
         <h1 className="flex items-center gap-2 text-lg font-semibold">
-          {variant === "buyer" ? <ShoppingOutlined /> : <ShopOutlined />} {title}
+          <ShopOutlined /> {title}
         </h1>
         <span className="text-sm">Hello, {name}</span>
       </div>

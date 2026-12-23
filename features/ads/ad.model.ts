@@ -77,6 +77,7 @@ const adSchema = new Schema(
     views: { type: Number, default: 0 },
     // A function, so every new ad gets its own "now + 30 days" (not one date fixed at server start).
     expiresAt: { type: Date, default: () => getExpiryDate(), index: true },
+    featuredUntil: { type: Date, default: null, index: true },
   },
   { timestamps: true },
 );

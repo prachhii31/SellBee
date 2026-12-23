@@ -5,6 +5,7 @@ export type AdStatus = (typeof AD_STATUSES)[number];
 
 /** Ad as sent to the browser (serialized, populated). */
 export type AdDTO = {
+  featuredUntil?: string | null;
   _id: string;
   title: string;
   description: string;
@@ -22,7 +23,7 @@ export type AdDTO = {
   slug: string;
   parent?: { _id: string; name: string; slug: string } | null;
 };
-  seller: { _id: string; name: string; phone?: string; avatar?: string; createdAt: string };
+  seller: { _id: string; name: string; phone?: string; avatar?: string; createdAt: string; eliteSellerUntil?: string | null };
   /** Missing only on very old ads saved before expiry existed. */
   expiresAt?: string;
   createdAt: string;

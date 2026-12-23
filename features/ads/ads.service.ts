@@ -25,7 +25,7 @@ const AD_POPULATE = [
     select: "name slug parent",
     populate: { path: "parent", select: "name slug" }, // main category of the subcategory
   },
-  { path: "seller", select: "name phone avatar createdAt" },
+  { path: "seller", select: "name phone avatar createdAt eliteSellerUntil" },
 ];
 
 const SORTS: Record<AdFilters["sort"], Record<string, SortOrder>> = {
@@ -142,18 +142,41 @@ export async function searchStats(filters: AdFilters): Promise<SearchStats> {
   return stats;
 }
 
+function publicListing(ad: AdDTO) {
+  if (!ad.showPhoneNumber && ad.seller) delete ad.seller.phone;
+  return ad;
+}
+
 export async function listAds(filters: AdFilters): Promise<Paginated<AdDTO>> {
   await connectDB();
   const filter = await buildFilter(filters);
   if (!filter) return emptyPage(ADS_PAGE_SIZE);
 
-  return paginate<AdDoc, AdDTO>(Ad, {
+  const page = await paginate<AdDoc, AdDTO>(Ad, {
     filter,
     sort: SORTS[filters.sort],
     page: filters.page,
     pageSize: ADS_PAGE_SIZE,
     populate: AD_POPULATE,
   });
+  page.items.forEach(publicListing);
+  return page;
+}
+
+/**
+ * Live ads with a paid boost still running, newest boost first.
+ * Pass the search filters to show only featured ads matching the current search.
+ */
+export async function listFeaturedAds(filters?: AdFilters, limit = 4): Promise<AdDTO[]> {
+  await connectDB();
+  const filter = filters ? await buildFilter(filters) : liveAdsFilter();
+  if (!filter) return [];
+  const ads = await Ad.find({ ...filter, featuredUntil: { $gt: new Date() } })
+    .sort({ featuredUntil: -1 })
+    .limit(limit)
+    .populate(AD_POPULATE)
+    .lean();
+  return serialize<AdDTO[]>(ads).map(publicListing);
 }
 
 export async function getAdById(id: string, { incrementViews = false } = {}): Promise<AdDTO | null> {
@@ -165,7 +188,7 @@ export async function getAdById(id: string, { incrementViews = false } = {}): Pr
     : Ad.findById(id);
   const ad = await query.populate(AD_POPULATE).lean();
 
-  return ad ? serialize<AdDTO>(ad) : null;
+  return ad ? publicListing(serialize<AdDTO>(ad)) : null;
 }
 
 /** A seller's ads, newest first. activeOnly hides sold ads (for the public seller page). */
@@ -174,7 +197,7 @@ export async function listAdsBySeller(sellerId: string, { activeOnly = false } =
   await connectDB();
   const filter = activeOnly ? { seller: sellerId, ...liveAdsFilter() } : { seller: sellerId };
   const ads = await Ad.find(filter).sort({ createdAt: -1 }).populate(AD_POPULATE).lean();
-  return serialize<AdDTO[]>(ads);
+  return serialize<AdDTO[]>(ads).map(publicListing);
 }
 
 async function validateAttributes(categoryId: string, attributes: AdDoc["attributes"]) {
@@ -320,4 +343,12 @@ export async function getSellerStats(sellerId: string) {
     views: viewsAgg[0]?.views ?? 0,
     topAds: topAds.map((a) => ({ _id: String(a._id), title: a.title, views: a.views ?? 0, status: a.status })),
   };
+}
+
+export async function listRecentlyViewed(ids: string[]): Promise<AdDTO[]> {
+  const valid = ids.filter(id => isObjectId(id)).slice(0, 10);
+  if (!valid.length) return [];
+  await connectDB();
+  const ads = await Ad.find({ ...liveAdsFilter(), _id: { $in: valid } }).populate(AD_POPULATE).lean();
+  return serialize<AdDTO[]>(ads).map(publicListing).sort((a, b) => valid.indexOf(a._id) - valid.indexOf(b._id));
 }

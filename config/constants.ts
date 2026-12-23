@@ -129,3 +129,13 @@ export const QUICK_CATEGORY_SLUGS = [
   "furniture-beds-and-wardrobes",
   "electronics-tvs-video-audio",
 ];
+
+export const BOOST_PLANS = {
+  "7d": { label: "Featured for 7 days", days: 7, amount: 9900 },   // ₹99
+  "15d": { label: "Featured for 15 days", days: 15, amount: 17900 }, // ₹179
+  "30d": { label: "Featured for 30 days", days: 30, amount: 29900 }, // ₹299
+} as const;
+export type BoostPlanId = keyof typeof BOOST_PLANS;
+
+/** How long a buyer's shared meetup location stays visible to the seller. */
+export const INTEREST_TTL_HOURS = 24;

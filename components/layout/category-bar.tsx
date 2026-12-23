@@ -71,7 +71,8 @@ export function CategoryBar() {
   const [openedOn, setOpenedOn] = useState<string | null>(null);
   const open = openedOn === pathname;
   const close = () => setOpenedOn(null);
-  const barRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   // slug → name, for main categories and subcategories
   const bySlug = new Map<string, string>(
@@ -83,43 +84,45 @@ export function CategoryBar() {
   // keep only the chips that exist in the database
   const quick = QUICK_CATEGORY_SLUGS.filter((slug) => bySlug.has(slug));
 
-  // While open: close on a click outside the bar/panel, or on Esc.
+  // While open: close on a click outside the trigger and visible panel, or on Esc.
   useEffect(() => {
     if (!open) return;
-    const onClick = (e: MouseEvent) => {
-      if (!barRef.current?.contains(e.target as Node)) close();
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (!triggerRef.current?.contains(target) && !panelRef.current?.contains(target)) close();
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
     };
-    document.addEventListener("mousedown", onClick);
+    document.addEventListener("pointerdown", onPointerDown, true);
     document.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
   return (
-    <div ref={barRef} className="relative border-t border-line bg-page">
+    <div className="relative bg-page shadow-[0_1px_0_var(--color-line)]">
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2">
         <button
           type="button"
+          ref={triggerRef}
           aria-expanded={open}
           aria-controls="all-categories"
           onClick={() => setOpenedOn(open ? null : pathname)}
-          className="flex shrink-0 cursor-pointer items-center gap-2 rounded-md bg-brand px-4 py-2 text-xs font-medium tracking-[0.12em] text-white uppercase transition-colors hover:bg-brand-hover"
+          className="flex shrink-0 cursor-pointer items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-base font-bold text-white uppercase transition-colors hover:bg-brand-hover"
         >
           <MenuOutlined /> All categories
           {open ? <UpOutlined className="text-xs" /> : <DownOutlined className="text-xs" />}
         </button>
 
-        <nav className="flex flex-1 gap-6 overflow-x-auto px-2 [scrollbar-width:none]">
+        <nav className="flex flex-1 gap-3 overflow-x-auto px-2 [scrollbar-width:none]">
           {quick.map((slug) => (
             <Link
               key={slug}
               href={`/search?category=${slug}`}
-              className="shrink-0 border-b border-transparent py-1.5 text-sm text-ink/75 transition-colors hover:border-ink hover:text-ink"
+              className="shrink-0 rounded-full border border-line px-4 py-2 text-base text-ink! transition-colors hover:border-brand hover:text-brand-dark!"
             >
               {bySlug.get(slug)}
             </Link>
@@ -135,7 +138,7 @@ export function CategoryBar() {
       {open && (
         <div id="all-categories" className="absolute inset-x-0 top-full z-40">
           <div className="mx-auto max-w-7xl px-4">
-            <div className="max-h-[calc(100vh-9rem)] overflow-y-auto rounded-b-md border border-t-0 border-line bg-surface px-6 py-8 shadow-[0_24px_48px_-24px_rgba(0,0,0,.25)] sm:px-10">
+            <div ref={panelRef} className="max-h-[calc(100vh-9rem)] overflow-y-auto rounded-b-md border border-t-0 border-line bg-surface px-6 py-8 shadow-[0_24px_48px_-24px_rgba(0,0,0,.25)] sm:px-10">
               <div className="grid grid-cols-1 gap-x-12 sm:grid-cols-2 lg:grid-cols-4">
                 {toColumns(categories, 4).map((column, i) => (
                   <div key={i}>
@@ -145,7 +148,7 @@ export function CategoryBar() {
                     <Link
                       href={`/search?category=${c.slug}`}
                       onClick={close}
-                      className="flex items-center gap-3 font-serif text-lg text-ink! hover:underline"
+                      className="flex items-center gap-3 text-lg font-bold text-ink! hover:underline"
                     >
                       <CategoryThumb
                         slug={c.slug}
@@ -164,7 +167,7 @@ export function CategoryBar() {
                             <Link
                               href={`/search?category=${s.slug}`}
                               onClick={close}
-                              className="text-[15px] text-ink! hover:text-brand-dark! hover:underline"
+                              className="text-base text-ink! hover:text-brand-dark! hover:underline"
                             >
                               {s.name}
                             </Link>

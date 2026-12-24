@@ -19,8 +19,12 @@ const userSchema = new Schema(
     sellerAddress: { type: addressSchema, select: false },
     savedSearches: [String],
     eliteInterest: [{ type: String, enum: ["buyer", "seller"] }],
+    eliteBuyer: { type: Boolean, default: false },
+    eliteSeller: { type: Boolean, default: null },
     eliteSellerUntil: { type: Date, default: null },
     isBlocked: { type: Boolean, default: false },
+    sellerAccess: { type: String, enum: ["none", "pending", "approved", "denied"], default: "none" },
+    deletedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

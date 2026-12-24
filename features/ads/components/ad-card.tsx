@@ -33,7 +33,7 @@ export function AdCard({ ad, recent = false }: { ad: AdDTO; recent?: boolean }) 
   const expired = isExpired(ad.expiresAt);
   const live = ad.status === "active" && !expired;
   const featured = live && isCurrent(ad.featuredUntil);
-  const elite = live && isCurrent(ad.seller?.eliteSellerUntil);
+  const elite = live && (ad.seller?.eliteSeller ?? isCurrent(ad.seller?.eliteSellerUntil));
   const phone = ad.showPhoneNumber && ad.seller?.phone;
   const details = "/ads/" + ad._id;
 

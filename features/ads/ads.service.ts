@@ -8,7 +8,7 @@ import { serialize } from "@/lib/utils";
 import { isObjectId } from "@/lib/validation";
 import { ADS_PAGE_SIZE, RENEW_WINDOW_DAYS } from "@/config/constants";
 import { Category } from "@/features/categories/category.model";
-import "@/features/auth/user.model"; // registers the User model for populate()
+import { requireSeller } from "@/features/auth/seller-access";
 import { Notification } from "@/features/notifications/notification.model";
 import { notify } from "@/features/notifications/notifications.service";
 import { Wishlist } from "@/features/wishlist/wishlist.model";
@@ -25,7 +25,7 @@ const AD_POPULATE = [
     select: "name slug parent",
     populate: { path: "parent", select: "name slug" }, // main category of the subcategory
   },
-  { path: "seller", select: "name phone avatar createdAt eliteSellerUntil" },
+  { path: "seller", select: "name phone avatar createdAt eliteSeller eliteSellerUntil" },
 ];
 
 const SORTS: Record<AdFilters["sort"], Record<string, SortOrder>> = {
@@ -37,7 +37,7 @@ const SORTS: Record<AdFilters["sort"], Record<string, SortOrder>> = {
 };
 
 /** Ads the public may see: active and not expired. Every public list starts from this. */
-const liveAdsFilter = () => ({ status: "active" as const, expiresAt: { $gt: new Date() } });
+const liveAdsFilter = () => ({ adminHidden: { $ne: true }, status: "active" as const, expiresAt: { $gt: new Date() } });
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -185,8 +185,8 @@ export async function getAdById(id: string, { incrementViews = false } = {}): Pr
   await connectDB();
 
   const query = incrementViews
-    ? Ad.findByIdAndUpdate(id, { $inc: { views: 1 } }, { returnDocument: "after" })
-    : Ad.findById(id);
+    ? Ad.findOneAndUpdate({ _id: id, adminHidden: { $ne: true } }, { $inc: { views: 1 } }, { returnDocument: "after" })
+    : Ad.findOne({ _id: id, adminHidden: { $ne: true } });
   const ad = await query.populate(AD_POPULATE).lean();
 
   return ad ? publicListing(serialize<AdDTO>(ad)) : null;
@@ -196,7 +196,7 @@ export async function getAdById(id: string, { incrementViews = false } = {}): Pr
 export async function listAdsBySeller(sellerId: string, { activeOnly = false } = {}): Promise<AdDTO[]> {
   if (!isObjectId(sellerId)) return [];
   await connectDB();
-  const filter = activeOnly ? { seller: sellerId, ...liveAdsFilter() } : { seller: sellerId };
+  const filter = activeOnly ? { seller: sellerId, ...liveAdsFilter() } : { seller: sellerId, adminHidden: { $ne: true } };
   const ads = await Ad.find(filter).sort({ createdAt: -1 }).populate(AD_POPULATE).lean();
   return serialize<AdDTO[]>(ads).map(publicListing);
 }
@@ -217,7 +217,7 @@ async function validateAttributes(categoryId: string, attributes: AdDoc["attribu
 async function findOwnedAd(id: string, sellerId: string) {
   if (!isObjectId(id)) throw new HttpError(404, "Ad not found");
   await connectDB();
-  const ad = await Ad.findById(id);
+  const ad = await Ad.findOne({ _id: id, adminHidden: { $ne: true } });
   if (!ad) throw new HttpError(404, "Ad not found");
   if (String(ad.seller) !== sellerId) throw new HttpError(403, "You can only change your own ads");
   return ad;
@@ -245,7 +245,7 @@ export async function getListingAddress(id: string, sellerId: string) {
 }
 
 export async function createAd(sellerId: string, input: CreateAdInput) {
-  await connectDB();
+  await requireSeller(sellerId);
   await checkImageLimit(input.images);
   const attributes = await validateAttributes(input.category, input.attributes);
   const ad = await Ad.create({ ...input, attributes, seller: sellerId, expiresAt: await freshExpiry() });
@@ -253,6 +253,8 @@ export async function createAd(sellerId: string, input: CreateAdInput) {
 }
 
 export async function updateAd(id: string, sellerId: string, input: UpdateAdInput) {
+  // Sellers can still take an existing listing off the market.
+  if (input.status !== "sold" || Object.keys(input).length !== 1) await requireSeller(sellerId);
   const ad = await findOwnedAd(id, sellerId);
   await checkImageLimit(input.images);
   if (input.attributes || input.category) {
@@ -286,6 +288,7 @@ export async function deleteAd(id: string, sellerId: string) {
 }
 /** Gives an ad another 30 days. Only its seller, and only near or after expiry. */
 export async function renewAd(id: string, sellerId: string) {
+  await requireSeller(sellerId);
   const ad = await findOwnedAd(id, sellerId);
   if (ad.status === "sold") throw new HttpError(400, "Sold ads can't be renewed. Republish it instead");
   if (!canRenew(ad.expiresAt)) {
@@ -312,14 +315,14 @@ export async function incrementAdViews(id: string, viewerId: string | null) {
   await connectDB();
 
   const filter = viewerId ? { _id: id, seller: { $ne: viewerId } } : { _id: id };
-  await Ad.updateOne(filter, { $inc: { views: 1 } });
+  await Ad.updateOne({ ...filter, adminHidden: { $ne: true } }, { $inc: { views: 1 } });
 }
 
 /** Live counters for the ad page. */
 export async function getAdStats(id: string) {
   if (!isObjectId(id)) throw new HttpError(404, "Ad not found");
   await connectDB();
-  const ad = await Ad.findById(id).select("views").lean();
+  const ad = await Ad.findOne({ _id: id, adminHidden: { $ne: true } }).select("views").lean();
   if (!ad) throw new HttpError(404, "Ad not found");
   return { views: ad.views ?? 0 };
 }
@@ -328,7 +331,7 @@ export async function getAdStats(id: string) {
 export async function getSellerStats(sellerId: string) {
   await connectDB();
   const now = new Date();
-  const mine = { seller: sellerId };
+  const mine = { seller: sellerId, adminHidden: { $ne: true } };
   const [total, active, sold, expired, viewsAgg, adIds, topAds] = await Promise.all([
     Ad.countDocuments(mine),
     Ad.countDocuments({ ...mine, status: "active", expiresAt: { $gt: now } }),

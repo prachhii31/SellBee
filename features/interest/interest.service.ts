@@ -18,7 +18,7 @@ const round = (n: number) => Math.round(n * 1e4) / 1e4;
 export async function shareInterest(adId: string, buyerId: string, input: ShareInterestInput): Promise<MyInterest> {
   if (!isObjectId(adId)) throw new HttpError(404, "Ad not found");
   await connectDB();
-  const ad = await Ad.findById(adId).select("seller status expiresAt").lean();
+  const ad = await Ad.findOne({ _id: adId, adminHidden: { $ne: true } }).select("seller status expiresAt").lean();
   if (!ad || ad.status !== "active" || ad.expiresAt <= new Date()) throw new HttpError(404, "Ad not found");
   if (String(ad.seller) === buyerId) throw new HttpError(400, "This is your own ad");
 

@@ -77,7 +77,7 @@ export function ProfileForm() {
         <UserAvatar size={88} name={name || user.name} src={avatar || undefined} />
         <div className="flex flex-col items-start gap-1">
           <Upload
-            action="/api/upload"
+            action="/api/upload?purpose=avatar"
             accept={ALLOWED_IMAGE_TYPES.join(",")}
             showUploadList={false}
             beforeUpload={checkFile}

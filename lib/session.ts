@@ -3,10 +3,8 @@ import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 import { AUTH_COOKIE, AUTH_TOKEN_TTL_DAYS } from "@/config/constants";
 
-/**
- * Cookie-based JWT session. Knows nothing about users or the database,
- * so any feature (and lib/api-handler) can use it.
- */
+import { User } from "@/features/auth/user.model";
+import { connectDB } from "./db";
 type TokenPayload = { sub: string };
 
 function getSecret() {
@@ -36,9 +34,13 @@ export async function deleteSession() {
 export async function getSessionUserId(): Promise<string | null> {
   const token = (await cookies()).get(AUTH_COOKIE)?.value;
   if (!token) return null;
+  let id: string;
   try {
-    return (jwt.verify(token, getSecret()) as TokenPayload).sub;
+    id = (jwt.verify(token, getSecret()) as TokenPayload).sub;
   } catch {
     return null;
   }
+  if (!id) return null;
+  await connectDB();
+  return await User.exists({ _id: id, isBlocked: { $ne: true } }) ? id : null;
 }

@@ -25,7 +25,7 @@ async function viewer(id: string) {
 
 async function conversation(id: string, adId: string, buyerId?: string) {
   const me = await viewer(id);
-  const ad = await Ad.findById(adId).select("title price seller status expiresAt").lean();
+  const ad = await Ad.findOne({ _id: adId, adminHidden: { $ne: true } }).select("title price seller status expiresAt").lean();
   if (!ad) throw new HttpError(404, "Listing unavailable");
   const seller = ad.seller;
   const owner = seller.equals(me);

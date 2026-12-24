@@ -17,7 +17,7 @@ cloudinary.config({
 const CLOUDINARY_FOLDER = "sellbee/ads";
 
 /** Uploads an image to Cloudinary and returns its public https URL. */
-export async function saveImage(file: File): Promise<string> {
+export async function saveImage(file: File, avatar = false): Promise<string> {
   if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_SECRET) {
     throw new Error("Cloudinary is not configured. Add the CLOUDINARY_* keys to .env.local");
   }
@@ -28,10 +28,12 @@ export async function saveImage(file: File): Promise<string> {
     cloudinary.uploader
       .upload_stream(
         {
-          folder: CLOUDINARY_FOLDER,
+          folder: avatar ? "sellbee/avatars" : CLOUDINARY_FOLDER,
           resource_type: "image",
           // Shrink huge phone photos on upload so storage stays small.
-          transformation: [{ width: 1600, height: 1600, crop: "limit" }],
+          transformation: avatar
+            ? [{ width: 400, height: 400, crop: "fill" }]
+            : [{ width: 1600, height: 1600, crop: "limit" }],
         },
         (error, res) => (error || !res ? reject(error ?? new Error("Upload failed")) : resolve(res)),
       )

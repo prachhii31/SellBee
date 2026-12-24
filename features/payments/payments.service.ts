@@ -35,7 +35,7 @@ function signatureMatches(payload: string, signature: string, secret: string) {
 /** Step 1: seller asks to boost their ad → create a Razorpay order. */
 export async function createBoostOrder(userId: string, input: z.infer<typeof createOrderSchema>) {
   await connectDB();
-  const ad = await Ad.findById(input.adId).select("seller status expiresAt").lean();
+  const ad = await Ad.findOne({ _id: input.adId, adminHidden: { $ne: true } }).select("seller status expiresAt").lean();
   if (!ad || String(ad.seller) !== userId) throw new HttpError(404, "Ad not found");
   if (ad.status !== "active" || ad.expiresAt <= new Date()) {
     throw new HttpError(400, "Only live ads can be boosted");

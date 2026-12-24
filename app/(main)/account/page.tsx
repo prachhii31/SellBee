@@ -43,7 +43,10 @@ export default async function Account({ searchParams }: { searchParams: Promise<
     )) : <p>No paid packages yet.</p>;
   } else if (tab === "buyer" || tab === "seller") {
     const joined = await User.exists({ _id: user.id, eliteInterest: tab });
-    content = (
+    const membership = await User.findById(user.id).select("eliteBuyer eliteSeller eliteSellerUntil").lean();
+    const active = tab === "buyer" ? membership?.eliteBuyer :
+      membership?.eliteSeller ?? (membership?.eliteSellerUntil && membership.eliteSellerUntil > new Date());
+    content = active ? <p>Your {titles[tab]} membership is active.</p> : (
       <form action={interest} key={tab}>
         <p>{joined ? "You’re on the waitlist." : "Membership is coming soon. Join the waitlist for free."}</p>
         <input type="hidden" name="role" value={tab} />

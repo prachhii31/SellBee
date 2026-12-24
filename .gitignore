@@ -42,3 +42,6 @@ next-env.d.ts
 
 # local image uploads
 /uploads
+
+/admin/.next/
+/admin/next-env.d.ts

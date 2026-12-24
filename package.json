@@ -4,6 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "admin:dev": "node admin/setup.mjs && next dev admin -H 127.0.0.1 -p 3001",
+    "admin:build": "next build admin",
+    "admin:start": "next start admin -p 3001",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

@@ -20,7 +20,7 @@ function toPublicUser(user: {
   return {
     id: String(user._id),
     name: user.name,
-    email: user.email,
+    email: user.email.startsWith("removed:") ? "" : user.email,
     phone: user.phone ?? undefined,
     avatar: user.avatar ?? undefined,
     createdAt: user.createdAt.toISOString(),

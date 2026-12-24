@@ -23,7 +23,7 @@ export type AdDTO = {
   slug: string;
   parent?: { _id: string; name: string; slug: string } | null;
 };
-  seller: { _id: string; name: string; phone?: string; avatar?: string; createdAt: string; eliteSellerUntil?: string | null };
+  seller: { _id: string; name: string; phone?: string; avatar?: string; createdAt: string; eliteSeller?: boolean | null; eliteSellerUntil?: string | null };
   /** Missing only on very old ads saved before expiry existed. */
   expiresAt?: string;
   createdAt: string;
